@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier SEO Pratique | ورشة السيو التطبيقية</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Montserrat:wght@300;400;600;700;800;900&display=swap');
+
+  :root {
+    --blue:    #1A3C6E;
+    --blue2:   #2255A4;
+    --blue3:   #EBF1FB;
+    --black:   #111827;
+    --grey:    #4B5563;
+    --lgrey:   #9CA3AF;
+    --cream:   #FAF7F2;
+    --cream2:  #F0EBE0;
+    --white:   #FFFFFF;
+    --border:  #D1CBB8;
+    --success: #166534;
+    --sbg:     #DCFCE7;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--cream);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ─────────────────────────────── */
+  header {
+    background: var(--blue);
+    padding: 28px 40px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 4px solid var(--blue2);
+  }
+  .header-left h1 {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-left p {
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    margin-top: 4px;
+    font-weight: 400;
+  }
+  .header-right {
+    text-align: right;
+    font-family: 'Cairo', sans-serif;
+    direction: rtl;
+  }
+  .header-right h2 {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--white);
+  }
+  .header-right p {
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  /* ── PROGRESS BAR ───────────────────────── */
+  .progress-bar-wrap {
+    background: var(--blue);
+    padding: 0 40px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-label {
+    color: rgba(255,255,255,0.7);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: rgba(255,255,255,0.9);
+    border-radius: 3px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+  .progress-pct {
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* ── MAIN LAYOUT ────────────────────────── */
+  main { max-width: 960px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  /* ── INTRO CARD ─────────────────────────── */
+  .intro-card {
+    background: var(--blue3);
+    border: 1.5px solid #C4D5EE;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .intro-card .fr { font-size: 13px; color: var(--grey); line-height: 1.65; max-width: 55%; }
+  .intro-card .ar { font-family: 'Cairo', sans-serif; direction: rtl; font-size: 13px; color: var(--grey); line-height: 1.75; text-align: right; }
+  .intro-card strong { color: var(--blue); }
+
+  /* ── EXERCISE CARD ──────────────────────── */
+  .ex-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    transition: box-shadow 0.25s;
+  }
+  .ex-card:hover { box-shadow: 0 4px 24px rgba(26,60,110,0.10); }
+  .ex-card.done { border-color: #86EFAC; }
+
+  .ex-header {
+    background: var(--cream2);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    gap: 16px;
+  }
+  .ex-header:hover { background: #EDE8DC; }
+  .ex-card.done .ex-header { background: #F0FDF4; border-bottom-color: #BBF7D0; }
+
+  .ex-header-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+  .ex-badge {
+    background: var(--blue);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .ex-card.done .ex-badge { background: var(--success); }
+
+  .ex-header-titles {}
+  .ex-header-titles h3 { font-size: 15px; font-weight: 800; color: var(--black); }
+  .ex-header-titles .ar-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    color: var(--blue);
+    font-weight: 700;
+    direction: rtl;
+    margin-top: 2px;
+  }
+
+  .ex-header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .timer-badge {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .timer-badge.running { background: var(--blue3); border-color: var(--blue2); animation: pulse 1.5s infinite; }
+  .timer-badge.expired { background: #FEF9C3; border-color: #F59E0B; color: #92400E; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.7; } }
+
+  .chevron { font-size: 14px; color: var(--lgrey); transition: transform 0.3s; }
+  .ex-card.open .chevron { transform: rotate(180deg); }
+
+  /* ── EXERCISE BODY ──────────────────────── */
+  .ex-body { display: none; padding: 24px; }
+  .ex-card.open .ex-body { display: block; }
+
+  .ex-desc {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .desc-fr, .desc-ar {
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--grey);
+    line-height: 1.7;
+    border: 1px solid var(--border);
+  }
+  .desc-ar { font-family: 'Cairo', sans-serif; direction: rtl; font-size: 13.5px; }
+  .desc-fr strong, .desc-ar strong { color: var(--blue); font-weight: 700; }
+  .tool-row {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tool-chip {
+    background: var(--blue3);
+    border: 1px solid #C4D5EE;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ── FIELDS ─────────────────────────────── */
+  .fields { display: flex; flex-direction: column; gap: 14px; }
+
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: 0.3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .field-label .ar-label {
+    font-family: 'Cairo', sans-serif;
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 700;
+    direction: rtl;
+  }
+  .char-count {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--lgrey);
+    transition: color 0.2s;
+  }
+  .char-count.warn { color: #D97706; }
+  .char-count.ok   { color: var(--success); }
+  .char-count.over { color: #DC2626; }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 13px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    color: var(--black);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    resize: vertical;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--blue2);
+    box-shadow: 0 0 0 3px rgba(34,85,164,0.10);
+  }
+  input.valid { border-color: #86EFAC; background: #F0FDF4; }
+  input.invalid, textarea.invalid { border-color: #FCA5A5; background: #FFF5F5; }
+
+  /* ── KW TABLE ───────────────────────────── */
+  .kw-table-wrap { overflow-x: auto; border-radius: 8px; border: 1.5px solid var(--border); }
+  .kw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .kw-table thead tr { background: var(--blue); }
+  .kw-table thead th {
+    color: white;
+    padding: 9px 12px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .kw-table thead th:first-child { border-radius: 6px 0 0 0; }
+  .kw-table thead th:last-child { border-radius: 0 6px 0 0; text-align: center; }
+  .kw-table tbody tr { border-bottom: 1px solid var(--border); }
+  .kw-table tbody tr:nth-child(even) { background: var(--cream); }
+  .kw-table tbody tr:last-child { border-bottom: none; }
+  .kw-table tbody td { padding: 6px 8px; }
+  .kw-table input { border: 1px solid #E0D8C8; border-radius: 4px; padding: 5px 8px; font-size: 12px; width: 100%; }
+  .kw-table select { padding: 5px 8px; font-size: 11px; border: 1px solid #E0D8C8; border-radius: 4px; }
+  .kw-table .row-num { text-align: center; font-size: 11px; font-weight: 800; color: var(--blue); width: 30px; }
+
+  /* ── COMPETITOR TABLE ───────────────────── */
+  .comp-table-wrap { overflow-x: auto; border-radius: 8px; border: 1.5px solid var(--border); }
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .comp-table thead tr { background: var(--blue); }
+  .comp-table thead th { color: white; padding: 9px 12px; font-weight: 700; text-align: left; }
+  .comp-table tbody tr { border-bottom: 1px solid var(--border); }
+  .comp-table tbody tr:nth-child(even) { background: var(--cream); }
+  .comp-table tbody td { padding: 6px 8px; vertical-align: top; }
+  .comp-table input, .comp-table textarea { width: 100%; border: 1px solid #E0D8C8; border-radius: 4px; padding: 5px 8px; font-size: 12px; font-family: 'Montserrat', sans-serif; }
+  .comp-table textarea { min-height: 50px; resize: vertical; }
+  .comp-num { background: var(--cream); width: 100px; }
+
+  /* ── SCORE DISPLAY ──────────────────────── */
+  .score-card {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .score-fr { font-size: 12px; color: var(--grey); line-height: 1.6; }
+  .score-ar { font-family: 'Cairo', sans-serif; font-size: 12px; color: var(--grey); direction: rtl; text-align: right; line-height: 1.6; }
+  .score-num { font-size: 28px; font-weight: 900; color: var(--blue); text-align: center; min-width: 60px; }
+  .score-num span { font-size: 13px; font-weight: 600; color: var(--lgrey); display: block; }
+
+  /* ── BUTTONS ────────────────────────────── */
+  .btn-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: var(--blue2); transform: translateY(-1px); }
+  .btn-secondary { background: var(--cream2); border: 1.5px solid var(--border); color: var(--black); }
+  .btn-secondary:hover { background: #E5DED0; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #14532D; }
+  .btn-timer { background: var(--cream); border: 1.5px solid var(--blue2); color: var(--blue); }
+  .btn-timer:hover { background: var(--blue3); }
+  .btn-timer.active { background: var(--blue); color: white; }
+
+  /* ── FEEDBACK ───────────────────────────── */
+  .feedback-box {
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    display: none;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.good { background: var(--sbg); border: 1px solid #86EFAC; color: var(--success); }
+  .feedback-box.warn { background: #FEF9C3; border: 1px solid #FDE047; color: #854D0E; }
+  .feedback-box .ar-fb { font-family: 'Cairo', sans-serif; direction: rtl; margin-top: 5px; }
+
+  /* ── SEMRUSH SECTION ────────────────────── */
+  .semrush-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .metric-card {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .metric-card .m-label { font-size: 10px; font-weight: 800; color: var(--lgrey); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; }
+  .metric-card .m-label .ar { font-family: 'Cairo', sans-serif; direction: rtl; display: block; margin-top: 1px; font-size: 9px; }
+  .metric-card input { width: 100%; border: 1.5px solid var(--border); border-radius: 5px; padding: 6px 8px; font-size: 14px; font-weight: 800; text-align: center; color: var(--blue); font-family: 'Montserrat', sans-serif; background: white; }
+  .metric-card .m-scale { font-size: 9px; color: var(--lgrey); margin-top: 3px; }
+
+  .interpretation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .interp-row {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .interp-row .i-metric { font-size: 10.5px; font-weight: 800; color: var(--black); }
+  .interp-row textarea {
+    min-height: 40px;
+    font-size: 12px;
+    border: 1px solid #E0D8C8;
+    border-radius: 4px;
+    padding: 5px 8px;
+    resize: vertical;
+  }
+
+  /* ── SECTION DIVIDER ────────────────────── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 20px;
+  }
+  .section-divider .tag {
+    background: var(--blue);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .section-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+
+  /* ── SYNTHESIS ──────────────────────────── */
+  .synthesis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .synth-field { display: flex; flex-direction: column; gap: 5px; }
+  .synth-label { font-size: 11px; font-weight: 800; color: var(--black); }
+  .synth-label .ar { font-family: 'Cairo', sans-serif; font-size: 10.5px; color: var(--blue); direction: rtl; display: block; margin-top: 1px; }
+
+  /* ── COMPLETION BADGE ───────────────────── */
+  .done-banner {
+    display: none;
+    background: linear-gradient(135deg, var(--blue), var(--blue2));
+    color: white;
+    border-radius: 10px;
+    padding: 20px 24px;
+    text-align: center;
+    margin-top: 28px;
+  }
+  .done-banner.show { display: block; }
+  .done-banner h3 { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+  .done-banner p { font-size: 13px; color: rgba(255,255,255,0.8); }
+  .done-banner .ar { font-family: 'Cairo', sans-serif; direction: rtl; font-size: 15px; margin-top: 6px; }
+
+  /* ── PRINT ──────────────────────────────── */
+  @media print {
+    header { background: var(--blue) !important; -webkit-print-color-adjust: exact; }
+    .ex-card.open .ex-body { display: block !important; }
+    .btn-row, .progress-bar-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="lock-screen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#1a1240,#2d1b69);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;padding:20px;box-sizing:border-box">
+<div style="text-align:center;max-width:380px;width:100%;padding:2rem 1.5rem;background:rgba(255,255,255,0.08);border-radius:20px;border:1px solid rgba(255,255,255,0.15)">
+<div style="font-size:44px;margin-bottom:10px">&#128274;</div>
+<h2 style="color:white;margin:0 0 6px;font-size:1.1rem;font-weight:700">Acces Prive</h2>
+<p style="color:rgba(255,255,255,0.6);font-size:12px;margin:0 0 18px;line-height:1.5">Entre ton code pour acceder a l atelier<br>&#x0643;&#x0648;&#x062f; &#x0627;&#x0644;&#x062f;&#x062e;&#x0648;&#x0644;</p>
+<input id="code-inp" type="text" placeholder="Ex: SARA2026" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+  style="width:100%;padding:14px;font-size:18px;letter-spacing:3px;border:2px solid rgba(255,255,255,0.3);border-radius:10px;text-align:center;background:rgba(255,255,255,0.15);color:white;box-sizing:border-box;-webkit-appearance:none">
+<br>
+<button onclick="unlockNow()" style="margin-top:14px;width:100%;padding:15px;background:#7F77DD;color:white;border:none;border-radius:10px;cursor:pointer;font-size:16px;font-weight:600;-webkit-appearance:none;touch-action:manipulation">
+Acceder &#10132;</button>
+<p id="err-msg" style="color:#ff6b6b;font-size:13px;display:none;margin-top:12px;line-height:1.5">
+Code invalide. Verifie et reessaie.<br>
+<span style="font-size:11px;opacity:0.8">Contacte la formatrice si le probleme persiste.</span>
+</p>
+<p style="color:rgba(255,255,255,0.3);font-size:10px;margin-top:18px">Acces 8 jours - Protege - Non transferable</p>
+</div>
+</div>
+
+<div id="timer-box" style="display:none;position:fixed;bottom:12px;right:12px;background:rgba(26,18,64,0.92);color:white;padding:8px 14px;border-radius:20px;font-size:11px;z-index:9998;border:1px solid rgba(127,119,221,0.4)">
+&#9201; <span id="timer-val">--</span>
+</div>
+
+<script>
+(function(){
+// Codes valides - insensibles a la casse
+var CODES = ["SARA2026","GOOGLE01","META0001","SEOJLB01"];
+var DUREE_HEURES = 192; // 8 jours
+var PFX = "atelier_secure_v2_";
+
+function unlockNow(){
+  var raw = document.getElementById("code-inp").value;
+  var code = raw.trim().toUpperCase().replace(/\s/g,"");
+  var errEl = document.getElementById("err-msg");
+  errEl.style.display = "none";
+  
+  if(CODES.indexOf(code) === -1){
+    errEl.style.display = "block";
+    document.getElementById("code-inp").style.borderColor = "#ff6b6b";
+    setTimeout(function(){ document.getElementById("code-inp").style.borderColor = "rgba(255,255,255,0.3)"; }, 2000);
+    return;
+  }
+  
+  var key = PFX + code;
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch(e){}
+  var expiry = stored ? parseInt(stored) : Date.now() + DUREE_HEURES * 3600000;
+  try { if(!stored) localStorage.setItem(key, expiry); } catch(e){}
+  
+  if(Date.now() > expiry){
+    errEl.textContent = "Acces expire. Contacte la formatrice.";
+    errEl.style.display = "block";
+    return;
+  }
+  
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("timer-box").style.display = "block";
+  runTimer(expiry);
+}
+
+function runTimer(exp){
+  function tick(){
+    var left = Math.max(0, exp - Date.now());
+    var j = Math.floor(left/86400000);
+    var h = Math.floor((left%86400000)/3600000);
+    var m = Math.floor((left%3600000)/60000);
+    var el = document.getElementById("timer-val");
+    if(el) el.textContent = j+"j "+h+"h "+m+"min";
+    if(left <= 0){
+      var ls = document.getElementById("lock-screen");
+      if(ls) ls.style.display = "flex";
+    }
+  }
+  tick();
+  setInterval(tick, 30000);
+}
+
+window.addEventListener("load", function(){
+  // Verif si deja connecte
+  for(var i=0; i<CODES.length; i++){
+    var s = null;
+    try { s = localStorage.getItem(PFX+CODES[i]); } catch(e){}
+    if(s && Date.now() < parseInt(s)){
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("timer-box").style.display = "block";
+      runTimer(parseInt(s));
+      break;
+    }
+  }
+  
+  var inp = document.getElementById("code-inp");
+  if(inp){
+    inp.addEventListener("keypress", function(e){ if(e.key==="Enter") unlockNow(); });
+    // Convertir en majuscules en temps reel
+    inp.addEventListener("input", function(){
+      var pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+  }
+});
+
+// ANTI-COPIE
+document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+document.addEventListener("selectstart", function(e){ 
+  if(e.target.id !== "code-inp") e.preventDefault(); 
+});
+document.addEventListener("copy", function(e){ e.preventDefault(); });
+document.addEventListener("keydown", function(e){
+  var k = e.key ? e.key.toLowerCase() : "";
+  if((e.ctrlKey||e.metaKey) && ["s","u","c","a","p","i","j"].includes(k)) e.preventDefault();
+  if(k === "f12") e.preventDefault();
+  if(e.shiftKey && e.ctrlKey && ["i","j","c"].includes(k)) e.preventDefault();
+});
+var ps = document.createElement("style");
+ps.textContent = "@media print{body{display:none!important;}} *:not(input):not(textarea){-webkit-user-select:none!important;-moz-user-select:none!important;user-select:none!important;}";
+document.head.appendChild(ps);
+})();
+</script>
+
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <h1>🛠 ATELIER PRATIQUE</h1>
+    <p>Atelier SEO — Semrush · Fiche de travail interactive</p>
+  </div>
+  <div class="header-right">
+    <h2>الورشة التطبيقية</h2>
+    <p>ورشة السيو التطبيقية – بطاقة عمل تفاعلية</p>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <span class="progress-label">PROGRESSION</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-pct" id="progressPct">0%</span>
+  <span class="progress-label" style="padding-left:8px;">التقدم</span>
+</div>
+
+<main>
+
+  <!-- INTRO -->
+  <!-- BANNER EXEMPLE -->
+  <div style="background:var(--blue3);border:2px solid var(--blue2);border-radius:10px;padding:16px 22px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:20px;">
+    <div>
+      <div style="font-size:13px;font-weight:800;color:var(--blue);margin-bottom:4px;">🧶 Atelier pré-rempli avec un exemple concret</div>
+      <div style="font-size:12px;color:var(--grey);line-height:1.6;">Cliquez sur le bouton pour charger automatiquement toutes les données d'une <strong>boutique de jlabas en ligne au Maroc</strong> — idéal pour suivre l'atelier pas à pas.</div>
+      <div style="font-size:11.5px;font-family:'Cairo',sans-serif;direction:rtl;color:var(--grey);margin-top:4px;">انقر على الزر لملء الورشة تلقائياً ببيانات <strong>متجر جلابة</strong> مغربي عبر الإنترنت</div>
+    </div>
+    <button onclick="prefillJelaba()" style="background:var(--blue);color:white;border:none;padding:12px 22px;border-radius:8px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .2s;" onmouseover="this.style.background='#2651A0'" onmouseout="this.style.background='var(--blue)'">
+      🧶 Charger l'exemple JLABA<br><span style="font-size:10px;font-weight:400;opacity:.8;">تحميل مثال الجلابة</span>
+    </button>
+  </div>
+
+  <div class="intro-card">
+    <div class="fr">
+      <strong>Objectif de cet atelier :</strong> Analyser un site avec Semrush, trouver vos mots-clés, optimiser vos balises et analyser la concurrence. Remplissez chaque section avec vos vraies données. Utilisez l'outil indiqué pour chaque exercice.
+    </div>
+    <div class="ar">
+      <strong>هدف هذه الورشة:</strong> تحليل موقعك باستخدام Semrush، إيجاد كلماتك المفتاحية، تحسين وسوم الصفحة وتحليل المنافسين. أدخل بياناتك الحقيقية في كل قسم واستخدم الأداة المذكورة.
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────
+       EXERCICE 0 — LECTURE SEMRUSH
+  ──────────────────────────────────────── -->
+  <div class="section-divider"><span class="tag">PRÉPARATION</span><hr><span class="tag" style="font-family:'Cairo',sans-serif;direction:rtl;">تحضير</span></div>
+
+  <div class="ex-card" id="ex0">
+    <div class="ex-header" onclick="toggleEx('ex0')">
+      <div class="ex-header-left">
+        <span class="ex-badge">Semrush</span>
+        <div class="ex-header-titles">
+          <h3>Lire et interpréter votre rapport Semrush</h3>
+          <div class="ar-title">قراءة وتفسير تقرير Semrush الخاص بك</div>
+        </div>
+      </div>
+      <div class="ex-header-right">
+        <span class="timer-badge" id="timer0">⏱ 15 min</span>
+        <button class="btn btn-timer" onclick="startTimer('timer0', 15, event)">▶ Démarrer</button>
+        <span class="chevron">▼</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="ex-desc">
+        <div class="desc-fr">
+          Ouvrez <strong>Semrush.com</strong>, entrez votre domaine dans la barre de recherche. Relevez les métriques affichées et interprétez chacune. Reportez vos chiffres ci-dessous et notez votre analyse pour chaque indicateur.
+          <div class="tool-row">
+            <span class="tool-chip">🔧 semrush.com</span>
+            <span class="tool-chip">🔧 ubersuggest.com</span>
+          </div>
+        </div>
+        <div class="desc-ar">
+          افتح <strong>Semrush.com</strong>، أدخل نطاقك في شريط البحث. سجّل المؤشرات المعروضة وفسّر كل واحدة منها. أدخل أرقامك أدناه وسجّل تحليلك لكل مؤشر.
+        </div>
+      </div>
+
+      <!-- METRICS INPUT -->
+      <div style="margin-bottom:14px;">
+        <div class="field-label" style="margin-bottom:8px;">
+          Entrez votre domaine analysé
+          <span class="ar-label">أدخل النطاق المحلل</span>
+        </div>
+        <input type="text" id="domain" placeholder="ex: votre-boutique.ma" oninput="updateProgress()" style="max-width:340px;">
+      </div>
+
+      <div class="semrush-grid">
+        <div class="metric-card">
+          <div class="m-label">Visibility<div class="ar">الظهور</div></div>
+          <input type="text" id="m_visibility" placeholder="ex: 2.75%" oninput="updateProgress()">
+          <div class="m-scale">Cible : &gt; 15%</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">Organic Traffic<div class="ar">الزيارات الطبيعية</div></div>
+          <input type="text" id="m_traffic" placeholder="ex: 713" oninput="updateProgress()">
+          <div class="m-scale">Cible : &gt; 2 000/mois</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">Organic Keywords<div class="ar">الكلمات المفتاحية</div></div>
+          <input type="text" id="m_keywords" placeholder="ex: 11" oninput="updateProgress()">
+          <div class="m-scale">Cible : &gt; 100</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">Backlinks<div class="ar">الروابط الخلفية</div></div>
+          <input type="text" id="m_backlinks" placeholder="ex: 300" oninput="updateProgress()">
+          <div class="m-scale">Cible : &gt; 500 qualité</div>
+        </div>
+      </div>
+
+      <!-- INTERPRETATION -->
+      <div class="fields">
+        <div class="field-group">
+          <div class="field-label">
+            Interprétation globale — Que révèlent ces chiffres pour votre site ?
+            <span class="ar-label">ما الذي تكشفه هذه الأرقام لموقعك؟</span>
+          </div>
+          <textarea id="interp_global" rows="3" placeholder="Ex: Mon site a une bonne base de backlinks mais très peu de mots-clés positionnés. Le trafic organique est faible car le contenu SEO est insuffisant..." oninput="updateProgress()"></textarea>
+        </div>
+        <div class="interpretation-grid">
+          <div class="interp-row">
+            <div class="i-metric">🔴 Points faibles identifiés | نقاط الضعف</div>
+            <textarea placeholder="Ex: Seulement 11 mots-clés, visibilité 2.75%..." oninput="updateProgress()"></textarea>
+          </div>
+          <div class="interp-row">
+            <div class="i-metric">🟢 Points forts identifiés | نقاط القوة</div>
+            <textarea placeholder="Ex: 300 backlinks, croissance +2.74%..." oninput="updateProgress()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="validateEx0()">✓ Valider la lecture</button>
+        <button class="btn btn-secondary" onclick="window.open('https://semrush.com','_blank')">🔗 Ouvrir Semrush</button>
+      </div>
+      <div class="feedback-box" id="fb0"></div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────
+       EXERCICE 1 — MOTS-CLÉS
+  ──────────────────────────────────────── -->
+  <div class="section-divider"><span class="tag">EXERCICE 1</span><hr><span class="tag" style="font-family:'Cairo',sans-serif;direction:rtl;">التمرين الأول</span></div>
+
+  <div class="ex-card" id="ex1">
+    <div class="ex-header" onclick="toggleEx('ex1')">
+      <div class="ex-header-left">
+        <span class="ex-badge">Exercice 1</span>
+        <div class="ex-header-titles">
+          <h3>Audit rapide de votre niche — 10 mots-clés</h3>
+          <div class="ar-title">مراجعة سريعة لمجال مشروعك – 10 كلمات مفتاحية</div>
+        </div>
+      </div>
+      <div class="ex-header-right">
+        <span class="timer-badge" id="timer1">⏱ 20 min</span>
+        <button class="btn btn-timer" onclick="startTimer('timer1', 20, event)">▶ Démarrer</button>
+        <span class="chevron">▼</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="ex-desc">
+        <div class="desc-fr">
+          Utilisez <strong>Ubersuggest.com</strong> ou <strong>Google Keyword Planner</strong>. Trouvez <strong>10 mots-clés</strong> pour votre projet. Notez pour chaque mot-clé : le volume mensuel, la concurrence et le CPC estimé. Classez ensuite par ordre de pertinence.
+          <div class="tool-row">
+            <span class="tool-chip">🔧 Ubersuggest.com</span>
+            <span class="tool-chip">🔧 Google Keyword Planner</span>
+            <span class="tool-chip">🔧 Google Suggest .ma</span>
+          </div>
+        </div>
+        <div class="desc-ar">
+          استخدم <strong>Ubersuggest.com</strong> أو <strong>Google Keyword Planner</strong>. ابحث عن <strong>10 كلمات مفتاحية</strong> لمشروعك. سجّل لكل كلمة: حجم البحث الشهري، المنافسة وتكلفة النقرة المتوقعة. ثم رتّبها حسب الأهمية.
+        </div>
+      </div>
+
+      <!-- PROJET FIELD -->
+      <div class="field-group" style="margin-bottom:14px;">
+        <div class="field-label">
+          Votre projet / secteur d'activité
+          <span class="ar-label">مشروعك / قطاع نشاطك</span>
+        </div>
+        <input type="text" id="project" placeholder="Ex: Boutique de vêtements femme en ligne — Casablanca" oninput="updateProgress()">
+      </div>
+
+      <!-- KEYWORDS TABLE -->
+      <div class="kw-table-wrap">
+        <table class="kw-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mot-clé / الكلمة المفتاحية</th>
+              <th>Volume/mois</th>
+              <th>Concurrence</th>
+              <th>CPC (DH)</th>
+              <th>Type</th>
+              <th>Priorité ★</th>
+            </tr>
+          </thead>
+          <tbody id="kwBody"></tbody>
+        </table>
+      </div>
+
+      <!-- ANALYSIS -->
+      <div class="fields" style="margin-top:14px;">
+        <div class="field-group">
+          <div class="field-label">
+            Quel mot-clé longue traîne ciblez-vous en priorité ? Pourquoi ?
+            <span class="ar-label">أي كلمة مفتاحية طويلة ستستهدف أولاً؟ ولماذا؟</span>
+          </div>
+          <textarea id="kw_priority" rows="2" placeholder="Ex: Je cible 'robe femme livraison Casa pas cher' car la concurrence est faible et l'intention d'achat est directe..." oninput="updateProgress()"></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="validateEx1()">✓ Valider l'exercice 1</button>
+        <button class="btn btn-secondary" onclick="window.open('https://app.neilpatel.com/fr/ubersuggest','_blank')">🔗 Ouvrir Ubersuggest</button>
+        <button class="btn btn-secondary" onclick="window.open('https://ads.google.com/aw/keywordplanner','_blank')">🔗 Keyword Planner</button>
+      </div>
+      <div class="feedback-box" id="fb1"></div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────
+       EXERCICE 2 — TITLE + META
+  ──────────────────────────────────────── -->
+  <div class="section-divider"><span class="tag">EXERCICE 2</span><hr><span class="tag" style="font-family:'Cairo',sans-serif;direction:rtl;">التمرين الثاني</span></div>
+
+  <div class="ex-card" id="ex2">
+    <div class="ex-header" onclick="toggleEx('ex2')">
+      <div class="ex-header-left">
+        <span class="ex-badge">Exercice 2</span>
+        <div class="ex-header-titles">
+          <h3>Optimisation d'une page — Title + Méta-description</h3>
+          <div class="ar-title">تحسين صفحة: العنوان والوصف التعريفي</div>
+        </div>
+      </div>
+      <div class="ex-header-right">
+        <span class="timer-badge" id="timer2">⏱ 20 min</span>
+        <button class="btn btn-timer" onclick="startTimer('timer2', 20, event)">▶ Démarrer</button>
+        <span class="chevron">▼</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="ex-desc">
+        <div class="desc-fr">
+          Rédigez une <strong>balise Title</strong> (&lt; 60 caractères) et une <strong>méta-description</strong> (&lt; 160 caractères) optimisées pour votre page d'accueil. Utilisez votre mot-clé principal. Le compteur de caractères vous aide en temps réel.
+          <div class="tool-row">
+            <span class="tool-chip">🔧 Google Search Preview</span>
+            <span class="tool-chip">🔧 ChatGPT / Claude</span>
+            <span class="tool-chip">🔧 Yoast SEO</span>
+          </div>
+        </div>
+        <div class="desc-ar">
+          اكتب <strong>وسم العنوان</strong> (أقل من 60 حرفاً) و<strong>الوصف التعريفي</strong> (أقل من 160 حرفاً) لصفحتك الرئيسية. استخدم كلمتك المفتاحية الرئيسية. عداد الأحرف يساعدك في الوقت الفعلي.
+        </div>
+      </div>
+
+      <div class="fields">
+        <!-- TITLE -->
+        <div class="field-group">
+          <div class="field-label">
+            Balise &lt;Title&gt; — Page d'accueil
+            <span style="display:flex;gap:8px;align-items:center;">
+              <span class="ar-label">وسم العنوان</span>
+              <span class="char-count" id="cc_title">0 / 60</span>
+            </span>
+          </div>
+          <input type="text" id="f_title" maxlength="80"
+            placeholder="Ex: Jlaba Femme Brodée Main | Dar Al Burnous Casablanca"
+            oninput="countChars('f_title','cc_title',60); updateProgress()">
+          <div style="font-size:11px;color:var(--lgrey);margin-top:3px;">
+            Format recommandé : Mot-clé principal + Nom de marque + Ville (si local)
+            <span style="font-family:'Cairo',sans-serif;direction:rtl;display:block;margin-top:1px;">الصيغة الموصى بها: الكلمة المفتاحية + اسم الماركة + المدينة (إذا كنت محلياً)</span>
+          </div>
+        </div>
+
+        <!-- META -->
+        <div class="field-group">
+          <div class="field-label">
+            Méta-description
+            <span style="display:flex;gap:8px;align-items:center;">
+              <span class="ar-label">الوصف التعريفي</span>
+              <span class="char-count" id="cc_meta">0 / 160</span>
+            </span>
+          </div>
+          <textarea id="f_meta" rows="2" maxlength="200"
+            placeholder="Ex: Commandez votre jlaba brodée main. Livraison 48h partout au Maroc. Paiement sécurisé. Qualité artisanale garantie."
+            oninput="countChars('f_meta','cc_meta',160); updateProgress()"></textarea>
+          <div style="font-size:11px;color:var(--lgrey);margin-top:3px;">
+            Doit contenir votre mot-clé + un appel à l'action + un avantage concret
+            <span style="font-family:'Cairo',sans-serif;direction:rtl;display:block;margin-top:1px;">يجب أن يحتوي على الكلمة المفتاحية + دعوة للعمل + ميزة واضحة</span>
+          </div>
+        </div>
+
+        <!-- PREVIEW SERP -->
+        <div class="field-group">
+          <div class="field-label">Aperçu Google (SERP Preview)<span class="ar-label">معاينة غوغل</span></div>
+          <div style="border:1.5px solid var(--border);border-radius:8px;padding:14px 16px;background:white;">
+            <div id="serp_url" style="font-size:12px;color:#5f6368;">votre-domaine.ma › accueil</div>
+            <div id="serp_title" style="font-size:16px;color:#1a0dab;margin:2px 0;font-weight:500;line-height:1.3;">Votre titre apparaîtra ici...</div>
+            <div id="serp_meta" style="font-size:13px;color:#4d5156;line-height:1.5;">Votre méta-description apparaîtra ici...</div>
+          </div>
+        </div>
+
+        <!-- VERSION ARABE -->
+        <div class="field-group" style="background:var(--cream);border-radius:8px;padding:14px;border:1px solid var(--border);">
+          <div class="field-label" style="margin-bottom:8px;">
+            Version arabe (facultatif — très recommandé pour le Maroc)
+            <span class="ar-label">النسخة العربية (اختياري – موصى به للمغرب)</span>
+          </div>
+          <div class="fields">
+            <div class="field-group">
+              <div class="field-label">Title arabe <span class="char-count" id="cc_title_ar">0 / 60</span></div>
+              <input type="text" id="f_title_ar" maxlength="80" placeholder="مثال: جلابة نسائية مطرزة يدوياً | دار البرنوس الدار البيضاء"
+                oninput="countChars('f_title_ar','cc_title_ar',60); updateProgress()" style="direction:rtl;font-family:'Cairo',sans-serif;">
+            </div>
+            <div class="field-group">
+              <div class="field-label">Méta-description arabe <span class="char-count" id="cc_meta_ar">0 / 160</span></div>
+              <textarea id="f_meta_ar" rows="2" maxlength="200" placeholder="مثال: اطلبي جلابتك المطرزة يدوياً. توصيل 48 ساعة في جميع أنحاء المغرب. دفع آمن. جودة حرفية مضمونة."
+                oninput="countChars('f_meta_ar','cc_meta_ar',160); updateProgress()" style="direction:rtl;font-family:'Cairo',sans-serif;"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="validateEx2()">✓ Valider l'exercice 2</button>
+        <button class="btn btn-secondary" onclick="updateSerpPreview()">👁 Prévisualiser</button>
+      </div>
+      <div class="feedback-box" id="fb2"></div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────
+       EXERCICE 3 — ANALYSE CONCURRENTIELLE
+  ──────────────────────────────────────── -->
+  <div class="section-divider"><span class="tag">EXERCICE 3</span><hr><span class="tag" style="font-family:'Cairo',sans-serif;direction:rtl;">التمرين الثالث</span></div>
+
+  <div class="ex-card" id="ex3">
+    <div class="ex-header" onclick="toggleEx('ex3')">
+      <div class="ex-header-left">
+        <span class="ex-badge">Exercice 3</span>
+        <div class="ex-header-titles">
+          <h3>Analyse concurrentielle Top 3 Google</h3>
+          <div class="ar-title">تحليل أفضل 3 مواقع منافسة على غوغل</div>
+        </div>
+      </div>
+      <div class="ex-header-right">
+        <span class="timer-badge" id="timer3">⏱ 20 min</span>
+        <button class="btn btn-timer" onclick="startTimer('timer3', 20, event)">▶ Démarrer</button>
+        <span class="chevron">▼</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="ex-desc">
+        <div class="desc-fr">
+          Tapez votre mot-clé principal sur <strong>Google.ma</strong>. Analysez les 3 premiers résultats organiques. Pour chaque concurrent, notez : URL, structure de la page (H1/H2), longueur estimée du contenu et champs sémantiques utilisés.
+          <div class="tool-row">
+            <span class="tool-chip">🔧 Google.ma</span>
+            <span class="tool-chip">🔧 Semrush Domain Analysis</span>
+            <span class="tool-chip">🔧 Ubersuggest Competitors</span>
+          </div>
+        </div>
+        <div class="desc-ar">
+          اكتب كلمتك المفتاحية الرئيسية في <strong>Google.ma</strong>. حلّل النتائج الثلاثة الأولى. لكل منافس سجّل: الرابط، بنية الصفحة (H1/H2)، الطول التقريبي للمحتوى والحقول الدلالية المستخدمة.
+        </div>
+      </div>
+
+      <!-- MOT-CLÉ RECHERCHÉ -->
+      <div class="field-group" style="margin-bottom:14px;">
+        <div class="field-label">Mot-clé tapé sur Google pour l'analyse<span class="ar-label">الكلمة المفتاحية التي بحثت عنها</span></div>
+        <input type="text" id="comp_kw" placeholder="Ex: robe femme livraison Casablanca" oninput="updateProgress()">
+      </div>
+
+      <!-- COMPETITORS TABLE -->
+      <div class="comp-table-wrap">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th style="width:50px;">Position</th>
+              <th>URL / Domaine</th>
+              <th>Titre H1</th>
+              <th>Longueur contenu</th>
+              <th>Points forts relevés</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="comp-num" style="text-align:center;font-weight:800;color:var(--blue);font-size:18px;">🥇<br><span style="font-size:11px;color:var(--lgrey);">1er</span></td>
+              <td><input type="text" placeholder="ex: concurrent1.ma" oninput="updateProgress()"></td>
+              <td><input type="text" placeholder="Titre principal de la page" oninput="updateProgress()"></td>
+              <td>
+                <select onchange="updateProgress()">
+                  <option value="">Estimer...</option>
+                  <option>&lt; 300 mots</option>
+                  <option>300–600 mots</option>
+                  <option>600–1000 mots</option>
+                  <option>&gt; 1000 mots</option>
+                </select>
+              </td>
+              <td><textarea placeholder="Ex: Galerie photos, avis clients, livraison offerte visible..." oninput="updateProgress()"></textarea></td>
+            </tr>
+            <tr>
+              <td class="comp-num" style="text-align:center;font-weight:800;color:var(--blue);font-size:18px;">🥈<br><span style="font-size:11px;color:var(--lgrey);">2ème</span></td>
+              <td><input type="text" placeholder="ex: concurrent2.ma" oninput="updateProgress()"></td>
+              <td><input type="text" placeholder="Titre principal de la page" oninput="updateProgress()"></td>
+              <td>
+                <select onchange="updateProgress()">
+                  <option value="">Estimer...</option>
+                  <option>&lt; 300 mots</option>
+                  <option>300–600 mots</option>
+                  <option>600–1000 mots</option>
+                  <option>&gt; 1000 mots</option>
+                </select>
+              </td>
+              <td><textarea placeholder="Ex: Catégories claires, prix visibles, WhatsApp flottant..." oninput="updateProgress()"></textarea></td>
+            </tr>
+            <tr>
+              <td class="comp-num" style="text-align:center;font-weight:800;color:var(--blue);font-size:18px;">🥉<br><span style="font-size:11px;color:var(--lgrey);">3ème</span></td>
+              <td><input type="text" placeholder="ex: concurrent3.ma" oninput="updateProgress()"></td>
+              <td><input type="text" placeholder="Titre principal de la page" oninput="updateProgress()"></td>
+              <td>
+                <select onchange="updateProgress()">
+                  <option value="">Estimer...</option>
+                  <option>&lt; 300 mots</option>
+                  <option>300–600 mots</option>
+                  <option>600–1000 mots</option>
+                  <option>&gt; 1000 mots</option>
+                </select>
+              </td>
+              <td><textarea placeholder="Ex: Blog actif, FAQ détaillée, chargement rapide..." oninput="updateProgress()"></textarea></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SYNTHESIS -->
+      <div class="fields" style="margin-top:14px;">
+        <div class="field-label" style="margin-bottom:10px;">
+          Synthèse de l'analyse — Ce que vous avez appris
+          <span class="ar-label">ملخص التحليل – ما تعلمته</span>
+        </div>
+        <div class="synthesis-grid">
+          <div class="synth-field">
+            <div class="synth-label">Ce que font bien les concurrents<span class="ar">ما يفعله المنافسون بشكل جيد</span></div>
+            <textarea rows="3" placeholder="Ex: Tous utilisent des images de qualité, ont des avis clients visibles, et une navigation mobile claire..." oninput="updateProgress()"></textarea>
+          </div>
+          <div class="synth-field">
+            <div class="synth-label">Ce que vous pouvez faire mieux<span class="ar">ما يمكنك فعله بشكل أفضل</span></div>
+            <textarea rows="3" placeholder="Ex: Créer une page FAQ, ajouter des vidéos produits, avoir un contenu plus long (1000+ mots)..." oninput="updateProgress()"></textarea>
+          </div>
+          <div class="synth-field">
+            <div class="synth-label">Mots-clés sémantiques repérés<span class="ar">الكلمات الدلالية التي رصدتها</span></div>
+            <textarea rows="2" placeholder="Ex: livraison gratuite, qualité artisanale, tailles disponibles, retour facile..." oninput="updateProgress()"></textarea>
+          </div>
+          <div class="synth-field">
+            <div class="synth-label">Mon plan d'action (3 actions)<span class="ar">خطة عملي (3 إجراءات)</span></div>
+            <textarea rows="2" placeholder="1. Créer une page de 800 mots&#10;2. Ajouter 10 photos de qualité&#10;3. Intégrer les avis Google Business" oninput="updateProgress()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="validateEx3()">✓ Valider l'exercice 3</button>
+        <button class="btn btn-secondary" onclick="window.open('https://www.google.ma','_blank')">🔗 Ouvrir Google.ma</button>
+        <button class="btn btn-secondary" onclick="window.open('https://semrush.com','_blank')">🔗 Semrush Competitors</button>
+      </div>
+      <div class="feedback-box" id="fb3"></div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────
+       SYNTHÈSE FINALE
+  ──────────────────────────────────────── -->
+  <div class="section-divider"><span class="tag">SYNTHÈSE FINALE</span><hr><span class="tag" style="font-family:'Cairo',sans-serif;direction:rtl;">الخلاصة النهائية</span></div>
+
+  <div class="ex-card" id="ex4">
+    <div class="ex-header" onclick="toggleEx('ex4')">
+      <div class="ex-header-left">
+        <span class="ex-badge">Bilan</span>
+        <div class="ex-header-titles">
+          <h3>Mon plan SEO — Les 5 actions à lancer cette semaine</h3>
+          <div class="ar-title">خطتي للسيو – الإجراءات الخمسة لهذا الأسبوع</div>
+        </div>
+      </div>
+      <div class="ex-header-right">
+        <span class="chevron">▼</span>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="fields">
+        <div id="actionsList"></div>
+
+        <div class="field-group">
+          <div class="field-label">Ressource / outil utilisé<span class="ar-label">الموارد والأدوات المستخدمة</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;" id="toolsUsed"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            Mon objectif SEO dans 3 mois
+            <span class="ar-label">هدفي للسيو خلال 3 أشهر</span>
+          </div>
+          <input type="text" id="goal_3m" placeholder="Ex: Atteindre 50 mots-clés positionnés et 2000 sessions organiques / mois" oninput="updateProgress()">
+        </div>
+
+        <div class="score-card">
+          <div class="score-fr">
+            <strong>Score de complétion de l'atelier</strong><br>
+            Basé sur le remplissage de tous les champs importants.
+          </div>
+          <div class="score-num" id="finalScore">—<span>/ 100</span></div>
+          <div class="score-ar">
+            <strong>نتيجة إتمام الورشة</strong><br>
+            بناءً على ملء جميع الحقول المهمة.
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="finishWorkshop()">🏆 Terminer l'atelier</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨 Imprimer</button>
+        <button class="btn btn-secondary" onclick="exportData()">💾 Exporter mes réponses</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONE BANNER -->
+  <div class="done-banner" id="doneBanner">
+    <h3>🎉 Atelier SEO terminé avec succès !</h3>
+    <p>Vous avez analysé votre site, trouvé vos mots-clés, optimisé vos balises et étudié la concurrence. Imprimez vos réponses et appliquez votre plan d'action cette semaine.</p>
+    <div class="ar">مبروك! أتممت ورشة السيو بنجاح 🎉 قمت بتحليل موقعك، إيجاد كلماتك المفتاحية، تحسين وسومك ودراسة المنافسين. اطبع إجاباتك وطبّق خطتك هذا الأسبوع.</div>
+    <p style="margin-top:10px;font-size:12px;opacity:0.7;">Pr Sara Zerhouni · NAWAT – Marketing Digital</p>
+  </div>
+
+</main>
+
+<script>
+// ── INIT KEYWORDS TABLE ─────────────────────────
+function buildKwTable() {
+  const tb = document.getElementById('kwBody');
+  for (let i = 1; i <= 10; i++) {
+    tb.innerHTML += `
+    <tr>
+      <td class="row-num">${i}</td>
+      <td><input type="text" placeholder="Mot-clé ${i}" oninput="updateProgress()"></td>
+      <td><input type="text" placeholder="ex: 320" style="width:70px;" oninput="updateProgress()"></td>
+      <td>
+        <select onchange="updateProgress()">
+          <option value="">—</option>
+          <option>🟢 Faible</option>
+          <option>🟡 Moyen</option>
+          <option>🔴 Élevé</option>
+        </select>
+      </td>
+      <td><input type="text" placeholder="ex: 2.50" style="width:70px;" oninput="updateProgress()"></td>
+      <td>
+        <select onchange="updateProgress()">
+          <option value="">—</option>
+          <option>Informationnel</option>
+          <option>Commercial</option>
+          <option>Transactionnel</option>
+          <option>Navigationnel</option>
+        </select>
+      </td>
+      <td style="text-align:center;">
+        <select onchange="updateProgress()">
+          <option value="">—</option>
+          <option>⭐⭐⭐ Haute</option>
+          <option>⭐⭐ Moyenne</option>
+          <option>⭐ Basse</option>
+        </select>
+      </td>
+    </tr>`;
+  }
+}
+
+function buildActionsList() {
+  const container = document.getElementById('actionsList');
+  for (let i = 1; i <= 5; i++) {
+    container.innerHTML += `
+    <div class="field-group" style="margin-bottom:10px;">
+      <div class="field-label">
+        Action ${i} — à lancer cette semaine
+        <span class="ar-label">الإجراء ${i} – لتطبيقه هذا الأسبوع</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" style="flex:1;" placeholder="Ex: Optimiser le Title de ma page d'accueil avec le mot-clé principal" oninput="updateProgress()">
+        <select style="width:110px;" onchange="updateProgress()">
+          <option>Priorité</option>
+          <option>🔴 Urgent</option>
+          <option>🟡 Important</option>
+          <option>🟢 À planifier</option>
+        </select>
+      </div>
+    </div>`;
+  }
+}
+
+function buildToolsUsed() {
+  const tools = ['Semrush','Ubersuggest','Keyword Planner','Google.ma','ChatGPT','Claude AI','Yoast SEO','Google Search Console'];
+  const container = document.getElementById('toolsUsed');
+  tools.forEach(t => {
+    const cb = document.createElement('label');
+    cb.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;background:var(--cream);border:1px solid var(--border);padding:4px 10px;border-radius:20px;';
+    cb.innerHTML = `<input type="checkbox" onchange="updateProgress()"> ${t}`;
+    container.appendChild(cb);
+  });
+}
+
+// ── TOGGLE EXERCISE ──────────────────────────────
+function toggleEx(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+// ── CHAR COUNTER ─────────────────────────────────
+function countChars(inputId, counterId, max) {
+  const val = document.getElementById(inputId).value.length;
+  const el  = document.getElementById(counterId);
+  el.textContent = `${val} / ${max}`;
+  if (val === 0)       { el.className = 'char-count'; }
+  else if (val > max)  { el.className = 'char-count over'; }
+  else if (val >= max*0.85) { el.className = 'char-count ok'; }
+  else                 { el.className = 'char-count warn'; }
+  if (inputId === 'f_title' || inputId === 'f_meta') updateSerpPreview();
+}
+
+// ── SERP PREVIEW ─────────────────────────────────
+function updateSerpPreview() {
+  const title  = document.getElementById('f_title').value  || 'Votre titre apparaîtra ici...';
+  const meta   = document.getElementById('f_meta').value   || 'Votre méta-description apparaîtra ici...';
+  const domain = document.getElementById('domain').value   || 'votre-domaine.ma';
+  document.getElementById('serp_title').textContent = title.substring(0, 60);
+  document.getElementById('serp_meta').textContent  = meta.substring(0, 160);
+  document.getElementById('serp_url').textContent   = domain + ' › accueil';
+
+  const tLen = title.length;
+  document.getElementById('serp_title').style.color = tLen > 60 ? '#DC2626' : '#1a0dab';
+}
+
+// ── TIMER ────────────────────────────────────────
+const timers = {};
+function startTimer(timerId, minutes, e) {
+  e.stopPropagation();
+  if (timers[timerId]) { clearInterval(timers[timerId]); }
+  const el  = document.getElementById(timerId);
+  const btn = e.target;
+  let secs  = minutes * 60;
+  btn.textContent = '⏸ Pause';
+  btn.classList.add('active');
+  el.classList.add('running');
+
+  timers[timerId] = setInterval(() => {
+    secs--;
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    el.textContent = `⏱ ${m}:${s.toString().padStart(2,'0')}`;
+    if (secs <= 0) {
+      clearInterval(timers[timerId]);
+      el.textContent = '⏰ Temps écoulé !';
+      el.classList.remove('running');
+      el.classList.add('expired');
+      btn.textContent = '✓ Terminé';
+      btn.classList.remove('active');
+    }
+  }, 1000);
+}
+
+// ── PROGRESS ─────────────────────────────────────
+function updateProgress() {
+  updateSerpPreview();
+  const fields = document.querySelectorAll('input[type="text"], textarea');
+  let filled = 0, total = 0;
+  fields.forEach(f => {
+    if (f.id && !f.id.startsWith('serp_')) {
+      total++;
+      if (f.value.trim().length > 0) filled++;
+    }
+  });
+  const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent  = pct + '%';
+  document.getElementById('finalScore').innerHTML = `${pct}<span>/ 100</span>`;
+}
+
+// ── VALIDATIONS ───────────────────────────────────
+function showFeedback(id, type, fr, ar) {
+  const el = document.getElementById(id);
+  el.className = `feedback-box show ${type}`;
+  el.innerHTML = `<strong>FR :</strong> ${fr}<div class="ar-fb"><strong>AR :</strong> ${ar}</div>`;
+}
+
+function validateEx0() {
+  const vis = document.getElementById('m_visibility').value;
+  const tr  = document.getElementById('m_traffic').value;
+  const kw  = document.getElementById('m_keywords').value;
+  const interp = document.getElementById('interp_global').value;
+  if (!vis || !tr || !kw || !interp) {
+    showFeedback('fb0','warn','Remplissez toutes les métriques Semrush et votre interprétation avant de valider.','أكمل جميع مؤشرات Semrush وتفسيرك قبل التحقق.');
+    return;
+  }
+  markDone('ex0');
+  showFeedback('fb0','good','✅ Excellent ! Vous savez maintenant lire un rapport Semrush. Ces métriques sont votre tableau de bord SEO — revenez les vérifier chaque mois.','✅ ممتاز! أصبحت تعرف قراءة تقرير Semrush. هذه المؤشرات هي لوحة قيادة السيو الخاصة بك – عُد للتحقق منها كل شهر.');
+}
+
+function validateEx1() {
+  const rows = document.querySelectorAll('#kwBody tr');
+  let filled = 0;
+  rows.forEach(r => { if (r.querySelector('input')?.value.trim()) filled++; });
+  const priority = document.getElementById('kw_priority').value;
+  if (filled < 5) {
+    showFeedback('fb1','warn','Remplissez au moins 5 mots-clés dans le tableau pour valider l\'exercice.','أكمل 5 كلمات مفتاحية على الأقل في الجدول للتحقق من التمرين.');
+    return;
+  }
+  if (!priority) {
+    showFeedback('fb1','warn','Expliquez votre choix de mot-clé prioritaire.','اشرح اختيارك للكلمة المفتاحية ذات الأولوية.');
+    return;
+  }
+  markDone('ex1');
+  showFeedback('fb1','good','✅ Très bien ! Vous avez votre liste de mots-clés. Rappelez-vous : ciblez d\'abord la longue traîne (faible concurrence, forte intention d\'achat) avant les mots-clés génériques.','✅ رائع! لديك الآن قائمة كلماتك المفتاحية. تذكر: استهدف الكلمات الطويلة أولاً (منافسة أقل، نية شراء أعلى) قبل الكلمات العامة.');
+}
+
+function validateEx2() {
+  const title = document.getElementById('f_title').value;
+  const meta  = document.getElementById('f_meta').value;
+  if (!title) { showFeedback('fb2','warn','Rédigez votre balise Title.','اكتب وسم العنوان.'); return; }
+  if (!meta)  { showFeedback('fb2','warn','Rédigez votre méta-description.','اكتب الوصف التعريفي.'); return; }
+  if (title.length > 60) { showFeedback('fb2','warn',`⚠️ Votre Title fait ${title.length} caractères — il sera tronqué par Google (max 60 car.). Raccourcissez-le.`,`⚠️ عنوانك يحتوي على ${title.length} حرفاً – سيُقتطع من غوغل (الحد الأقصى 60). اختصره.`); return; }
+  if (meta.length > 160) { showFeedback('fb2','warn',`⚠️ Votre méta-description fait ${meta.length} caractères — elle sera tronquée par Google (max 160 car.).`,`⚠️ وصفك يحتوي على ${meta.length} حرفاً – سيُقتطع من غوغل (الحد الأقصى 160).`); return; }
+  markDone('ex2');
+  showFeedback('fb2','good',`✅ Parfait ! Title : ${title.length}/60 car. ✓ — Méta : ${meta.length}/160 car. ✓ — Google affichera exactement ce que vous avez rédigé.`,`✅ ممتاز! العنوان: ${title.length}/60 حرف ✓ – الوصف: ${meta.length}/160 حرف ✓ – غوغل سيعرض ما كتبته بالضبط.`);
+}
+
+function validateEx3() {
+  const kw = document.getElementById('comp_kw').value;
+  const comps = document.querySelectorAll('.comp-table tbody input[type="text"]');
+  let filled = 0;
+  comps.forEach(c => { if (c.value.trim()) filled++; });
+  if (!kw) { showFeedback('fb3','warn','Indiquez le mot-clé que vous avez tapé sur Google.ma.','اذكر الكلمة المفتاحية التي بحثت عنها في Google.ma.'); return; }
+  if (filled < 3) { showFeedback('fb3','warn','Remplissez au moins les URLs des 3 concurrents analysés.','أكمل على الأقل روابط المنافسين الثلاثة.'); return; }
+  markDone('ex3');
+  showFeedback('fb3','good','✅ Analyse concurrentielle complète ! Vous savez maintenant ce que font les meilleurs dans votre niche. Utilisez ces informations pour créer un contenu meilleur qu\'eux.','✅ اكتمل تحليل المنافسين! تعرفت الآن على ما يفعله الأفضل في مجالك. استخدم هذه المعلومات لإنشاء محتوى أفضل منهم.');
+}
+
+function markDone(id) {
+  const card = document.getElementById(id);
+  card.classList.add('done');
+  card.querySelector('.ex-badge').textContent = '✓ Validé';
+  updateProgress();
+}
+
+function finishWorkshop() {
+  document.getElementById('doneBanner').classList.add('show');
+  document.getElementById('doneBanner').scrollIntoView({ behavior: 'smooth' });
+  validateEx0(); validateEx1(); validateEx2(); validateEx3();
+}
+
+function exportData() {
+  let data = '=== ATELIER SEO – MES RÉPONSES ===\n\n';
+  data += `Domaine : ${document.getElementById('domain')?.value || '—'}\n`;
+  data += `Projet : ${document.getElementById('project')?.value || '—'}\n`;
+  data += `Mot-clé Title : ${document.getElementById('f_title')?.value || '—'}\n`;
+  data += `Méta-description : ${document.getElementById('f_meta')?.value || '—'}\n`;
+  data += `Mot-clé concurrence : ${document.getElementById('comp_kw')?.value || '—'}\n`;
+  data += `Objectif 3 mois : ${document.getElementById('goal_3m')?.value || '—'}\n`;
+
+  const blob = new Blob([data], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'atelier_seo_mes_reponses.txt';
+  a.click();
+}
+
+// ── PRÉ-REMPLISSAGE EXEMPLE JLABA ──────────────────────────────────
+function prefillJelaba() {
+  // ── Ex0 : Semrush ──
+  setVal('domain',       'dar-jlaba.ma');
+  setVal('m_visibility', '2.75%');
+  setVal('m_traffic',    '713');
+  setVal('m_keywords',   '11');
+  setVal('m_backlinks',  '300');
+  setVal('interp_global',
+    'Le site Dar-Jlaba a une bonne base de backlinks (300) mais seulement 11 mots-clés positionnés sur Google. Le trafic organique est faible (713/mois) alors que le marché de la jlaba au Maroc est très actif. Opportunité : créer du contenu SEO ciblé par type de jlaba et par ville. La visibilité (2.75%) est très basse et peut facilement doubler avec 10 nouvelles pages produit optimisées.');
+
+  // points faibles / forts
+  const textareas = document.querySelectorAll('#ex0 .interp-grid textarea');
+  if (textareas[0]) textareas[0].value = 'Visibilité très faible (2.75%), seulement 11 mots-clés positionnés, aucune page de blog, descriptions produits trop courtes (< 100 mots), site non optimisé mobile';
+  if (textareas[1]) textareas[1].value = '300 backlinks actifs (+2.74% ce mois), domaine .ma reconnu par Google, 713 visites organiques existantes, présence sur Google Business Profile';
+
+  // ── Ex1 : Mots-clés ──
+  setVal('project', 'Boutique en ligne jlabas femme & homme — Casablanca, Fès, Marrakech');
+
+  const kwData = [
+    ['jlaba femme',                        '8 100', '🔴 Élevé',  '—',    'Commercial',      '⭐⭐ Moyenne'],
+    ['jlaba femme livraison Casablanca',   '1 300', '🟢 Faible', '1.20', 'Transactionnel',  '⭐⭐⭐ Haute'],
+    ['jlaba brodée main achat en ligne',   '590',   '🟢 Faible', '0.90', 'Transactionnel',  '⭐⭐⭐ Haute'],
+    ['jlaba mariage femme Maroc',          '1 900', '🟡 Moyen',  '1.50', 'Commercial',      '⭐⭐⭐ Haute'],
+    ['boutique jlaba en ligne Maroc',      '880',   '🟡 Moyen',  '1.10', 'Transactionnel',  '⭐⭐⭐ Haute'],
+    ['jlaba homme pas cher livraison',     '720',   '🟢 Faible', '0.80', 'Transactionnel',  '⭐⭐⭐ Haute'],
+    ['jlaba enfant Fès',                   '390',   '🟢 Faible', '0.60', 'Transactionnel',  '⭐⭐ Moyenne'],
+    ['jlaba moderne femme 2025',           '1 100', '🟡 Moyen',  '1.30', 'Commercial',      '⭐⭐ Moyenne'],
+    ['prix jlaba Marrakech',               '480',   '🟢 Faible', '0.70', 'Informationnel',  '⭐ Basse'],
+    ['comment choisir jlaba mariage',      '310',   '🟢 Faible', '—',    'Informationnel',  '⭐ Basse'],
+  ];
+  const rows = document.querySelectorAll('#kwBody tr');
+  rows.forEach((row, i) => {
+    if (!kwData[i]) return;
+    const inputs  = row.querySelectorAll('input');
+    const selects = row.querySelectorAll('select');
+    if (inputs[0])  inputs[0].value  = kwData[i][0];
+    if (inputs[1])  inputs[1].value  = kwData[i][1];
+    if (selects[0]) selects[0].value = kwData[i][2];
+    if (inputs[2])  inputs[2].value  = kwData[i][3];
+    if (selects[1]) selects[1].value = kwData[i][4];
+    if (selects[2]) selects[2].value = kwData[i][5];
+  });
+
+  setVal('kw_priority',
+    'Je cible "jlaba femme livraison Casablanca" en priorité : concurrence faible 🟢, intention transactionnelle directe (l\'utilisatrice veut acheter maintenant), volume de 1 300 recherches/mois au Maroc et CPC bas (1.20 DH). Moins de concurrence que "jlaba femme" mais clients bien plus qualifiés.');
+
+  // ── Ex2 : Title + Meta ──
+  setVal('f_title', 'Jlaba Femme & Homme | Dar Jlaba — Livraison Maroc');
+  setVal('f_meta',
+    'Commandez votre jlaba brodée main sur Dar-Jlaba.ma. Large choix femme, homme, enfant. Livraison 48h partout au Maroc. Paiement sécurisé.');
+  setVal('f_title_ar', 'جلابة نسائية ورجالية | دار الجلابة – توصيل بالمغرب');
+  setVal('f_meta_ar',
+    'اطلب جلابتك المطرزة يدوياً من دار الجلابة. مجموعة واسعة للنساء والرجال والأطفال. توصيل 48 ساعة في جميع أنحاء المغرب. دفع آمن.');
+  // trigger char counters
+  ['f_title','f_meta','f_title_ar','f_meta_ar'].forEach(id => {
+    const map = { 'f_title':'cc_title','f_meta':'cc_meta','f_title_ar':'cc_title_ar','f_meta_ar':'cc_meta_ar' };
+    const max = (id.includes('meta')) ? 160 : 60;
+    countChars(id, map[id], max);
+  });
+  updateSerpPreview();
+
+  // ── Ex3 : Concurrents ──
+  setVal('comp_kw', 'jlaba femme livraison Casablanca pas cher');
+
+  const compInputs   = document.querySelectorAll('.comp-table tbody input[type="text"]');
+  const compSelects  = document.querySelectorAll('.comp-table tbody select');
+  const compTextareas= document.querySelectorAll('.comp-table tbody textarea');
+
+  if (compInputs[0])  compInputs[0].value   = 'jlaba-maroc.com';
+  if (compInputs[1])  compInputs[1].value   = 'Jlaba Femme Brodée — Livraison Gratuite au Maroc';
+  if (compSelects[0]) compSelects[0].value  = '600 – 1000 mots';
+  if (compTextareas[0]) compTextareas[0].value = 'Photos haute qualité sur fond blanc, bouton WhatsApp flottant, section avis clients avec 4.8 étoiles, livraison offerte dès 300 DH affiché en haut de page, 20 coloris disponibles';
+
+  if (compInputs[2])  compInputs[2].value   = 'souk-jlaba.ma';
+  if (compInputs[3])  compInputs[3].value   = 'Boutique Jlaba en Ligne — Femme Homme Enfant';
+  if (compSelects[1]) compSelects[1].value  = '> 1000 mots';
+  if (compTextareas[1]) compTextareas[1].value = 'Blog actif (3 articles/mois), FAQ détaillée, guide des tailles avec tableau, vidéo de présentation des matières, code promo visible, paiement COD (contre remboursement)';
+
+  if (compInputs[4])  compInputs[4].value   = 'artisanat-maroc.ma';
+  if (compInputs[5])  compInputs[5].value   = 'Jlaba Artisanale Marocaine — Authentique & Livrée';
+  if (compSelects[2]) compSelects[2].value  = '300 – 600 mots';
+  if (compTextareas[2]) compTextareas[2].value = 'Badge "Fait au Maroc", garantie retour 7 jours, chatbot automatique, partenariat avec influenceurs Instagram, page Instagram liée avec 15K abonnés';
+
+  const synth = document.querySelectorAll('.synthesis-grid textarea');
+  if (synth[0]) synth[0].value = 'Tous les concurrents affichent le bouton WhatsApp bien visible, ont des photos de très haute qualité, proposent la livraison gratuite à partir d\'un seuil, et ont des contenus de +600 mots sur chaque page produit.';
+  if (synth[1]) synth[1].value = 'Créer un blog avec des articles (ex: "Comment choisir sa jlaba de mariage"), ajouter des vidéos produit courtes (30 secondes), proposer le paiement COD (très demandé au Maroc), et avoir une page de FAQ optimisée SEO.';
+  if (synth[2]) synth[2].value = 'broderie main, soie naturelle, livraison gratuite Maroc, taille personnalisable, couleurs Ramadan, jlaba moderne, tissu qualité supérieure, artisanat marocain authentique, retour facile, confection sur mesure';
+  if (synth[3]) synth[3].value = '1. Rédiger 10 descriptions produit de 600+ mots avec mots-clés ciblés\n2. Ajouter des photos pro sur fond blanc + vidéo 30s par produit\n3. Créer 3 articles de blog : "Comment choisir", "Jlaba mariage", "Jlaba Ramadan"';
+
+  // Bilan
+  const actions = document.querySelectorAll('#actionsList input[type="text"]');
+  const acData = [
+    'Rédiger 10 descriptions produit SEO (600 mots) avec "jlaba [type] livraison [ville]"',
+    'Optimiser les balises Title + Méta des 20 pages produit principales',
+    'Créer 3 articles de blog : "Jlaba mariage 2025", "Jlaba Ramadan", "Comment choisir sa jlaba"',
+    'Ajouter le bouton WhatsApp flottant sur toutes les pages + Google Business Profile complet',
+    'Lancer une campagne Google Ads de 500 DH sur les mots-clés transactionnels longue traîne',
+  ];
+  actions.forEach((a, i) => { if (acData[i]) a.value = acData[i]; });
+
+  const actSelects = document.querySelectorAll('#actionsList select');
+  ['🔴 Urgent','🔴 Urgent','🟡 Important','🟡 Important','🟢 À planifier'].forEach((v, i) => {
+    if (actSelects[i]) actSelects[i].value = v;
+  });
+
+  setVal('goal_3m', 'Atteindre 80 mots-clés positionnés sur Google.ma, 3 500 sessions organiques/mois et 150 commandes/mois via le site dans 3 mois');
+
+  updateProgress();
+  alert('✅ Atelier pré-rempli avec l\'exemple Jlaba !\nمبروك! تم ملء الورشة بمثال الجلابة 🎉\nParcourez chaque section pour découvrir les données.');
+}
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = val;
+}
+
+// INIT
+buildKwTable();
+buildActionsList();
+buildToolsUsed();
+toggleEx('ex0');
+updateProgress();
+</script>
+</body>
+</html>

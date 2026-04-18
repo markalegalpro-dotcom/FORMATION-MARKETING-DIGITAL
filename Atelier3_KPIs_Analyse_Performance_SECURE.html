@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier 3 – KPIs & Analyse Performance | لوحة مؤشرات الأداء</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&family=Poppins:wght@400;600;700;800&display=swap');
+  :root {
+    --red:#CC0000; --blue:#1565C0; --green:#2E7D32; --purple:#7B1FA2;
+    --gold:#F0A500; --dark:#1a1a1a; --cream:#FDF8F0; --border:#e0e0e0;
+    --orange:#E65100;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Poppins',sans-serif;background:var(--cream);color:var(--dark);}
+
+  .header{
+    background:linear-gradient(135deg,var(--purple),var(--blue));
+    color:white;padding:18px 30px;
+    display:flex;align-items:center;justify-content:space-between;
+    box-shadow:0 3px 12px rgba(0,0,0,0.2);
+  }
+  .header h1{font-size:1.2rem;font-weight:800;}
+  .header .ar{font-family:'Tajawal',sans-serif;font-size:0.95rem;direction:rtl;opacity:0.9;}
+
+  .tabs{display:flex;background:white;border-bottom:3px solid var(--purple);overflow-x:auto;}
+  .tab{padding:14px 22px;cursor:pointer;font-weight:600;font-size:0.88rem;
+    white-space:nowrap;border:none;background:none;color:#666;
+    transition:all 0.2s;border-bottom:3px solid transparent;margin-bottom:-3px;}
+  .tab.active{color:var(--purple);border-bottom-color:var(--purple);background:#f8f0ff;}
+
+  .main{max-width:1000px;margin:0 auto;padding:28px 20px;}
+  .section{display:none;}.section.active{display:block;}
+
+  .card{background:white;border-radius:12px;border:1.5px solid var(--border);
+    padding:24px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+  .card-title{font-size:1.05rem;font-weight:700;color:var(--purple);margin-bottom:4px;}
+  .card-ar{font-family:'Tajawal',sans-serif;font-size:0.9rem;color:#888;direction:rtl;margin-bottom:16px;}
+
+  label{display:block;font-size:0.85rem;font-weight:600;color:#444;margin-bottom:6px;margin-top:14px;}
+  input,select{width:100%;padding:10px 14px;border:1.5px solid var(--border);
+    border-radius:8px;font-family:'Poppins',sans-serif;font-size:0.9rem;color:var(--dark);transition:border-color 0.2s;}
+  input:focus,select:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(123,31,162,0.08);}
+  input[type=range]{padding:6px 0;border:none;background:none;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;}
+
+  /* KPI CARDS */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+  .kpi-card{border-radius:12px;padding:18px;text-align:center;color:white;}
+  .kpi-value{font-size:1.8rem;font-weight:800;line-height:1;}
+  .kpi-label{font-size:0.78rem;opacity:0.85;margin-top:4px;}
+  .kpi-ar{font-family:'Tajawal',sans-serif;font-size:0.75rem;opacity:0.7;direction:rtl;}
+
+  /* GAUGE */
+  .gauge-wrap{position:relative;width:140px;height:80px;margin:0 auto;}
+  .gauge-svg{width:140px;height:80px;}
+  .gauge-value{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:1.1rem;font-weight:800;}
+  .gauge-label{text-align:center;font-size:0.75rem;color:#888;margin-top:2px;}
+
+  /* TABLE */
+  .perf-table{width:100%;border-collapse:collapse;}
+  .perf-table th{background:var(--purple);color:white;padding:10px 14px;font-size:0.82rem;text-align:left;}
+  .perf-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:0.88rem;}
+  .perf-table tr:hover td{background:#f8f0ff;}
+  .status-badge{padding:3px 12px;border-radius:12px;font-size:0.78rem;font-weight:700;}
+  .status-ok{background:#e8f5e9;color:var(--green);}
+  .status-warn{background:#fff8e1;color:var(--orange);}
+  .status-bad{background:#ffebee;color:var(--red);}
+
+  /* CHART */
+  .chart-container{position:relative;margin:16px 0;}
+  .bar-chart{display:flex;align-items:flex-end;gap:10px;height:160px;padding:0 10px;}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .bar{width:100%;border-radius:6px 6px 0 0;min-height:4px;transition:height 0.5s;position:relative;cursor:pointer;}
+  .bar:hover{opacity:0.85;}
+  .bar-tooltip{position:absolute;top:-36px;left:50%;transform:translateX(-50%);
+    background:var(--dark);color:white;padding:4px 10px;border-radius:6px;
+    font-size:0.75rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+  .bar:hover .bar-tooltip{opacity:1;}
+  .bar-label{font-size:0.75rem;color:#666;text-align:center;}
+
+  /* FUNNEL */
+  .funnel{display:flex;flex-direction:column;align-items:center;gap:0;}
+  .funnel-step{border-radius:8px;color:white;font-weight:700;
+    text-align:center;padding:12px 20px;position:relative;margin:2px 0;transition:all 0.3s;}
+  .funnel-arrow{font-size:1.2rem;color:#999;margin:0;}
+  .funnel-rate{font-size:0.75rem;color:#888;margin:2px 0;}
+
+  /* ALERT */
+  .alert{border-radius:10px;padding:14px 16px;margin:10px 0;font-size:0.88rem;border-left:4px solid;}
+  .alert-ok{background:#e8f5e9;border-color:var(--green);color:var(--green);}
+  .alert-warn{background:#fff8e1;border-color:var(--orange);color:var(--orange);}
+  .alert-bad{background:#ffebee;border-color:var(--red);color:var(--red);}
+  .alert-ar{font-family:'Tajawal',sans-serif;direction:rtl;color:#555;font-size:0.83rem;margin-top:4px;}
+
+  .btn{padding:11px 24px;border:none;border-radius:8px;
+    font-family:'Poppins',sans-serif;font-weight:700;cursor:pointer;font-size:0.9rem;transition:all 0.2s;margin-top:12px;}
+  .btn-purple{background:var(--purple);color:white;}
+  .btn-purple:hover{background:#6A1B9A;transform:translateY(-1px);}
+
+  .tip{background:#f3e5f5;border-left:4px solid var(--purple);
+    padding:12px 16px;border-radius:0 8px 8px 0;font-size:0.88rem;margin-top:12px;}
+  .tip-ar{font-family:'Tajawal',sans-serif;direction:rtl;color:#555;font-size:0.85rem;margin-top:4px;}
+
+  /* QUIZ */
+  .quiz-q{font-weight:600;margin-bottom:10px;font-size:0.95rem;}
+  .quiz-options{display:flex;flex-direction:column;gap:8px;}
+  .quiz-opt{padding:10px 16px;border:1.5px solid var(--border);border-radius:8px;
+    cursor:pointer;font-size:0.88rem;transition:all 0.2s;}
+  .quiz-opt:hover{border-color:var(--purple);background:#f8f0ff;}
+  .quiz-opt.correct{background:#e8f5e9;border-color:var(--green);color:var(--green);}
+  .quiz-opt.wrong{background:#ffebee;border-color:var(--red);color:var(--red);}
+  .quiz-feedback{margin-top:10px;font-size:0.88rem;padding:10px;border-radius:8px;}
+
+  @media(max-width:640px){
+    .kpi-grid{grid-template-columns:1fr 1fr;}
+    .grid2,.grid3,.grid4{grid-template-columns:1fr;}
+    .bar-chart{height:120px;}
+  }
+</style>
+</head>
+<body>
+<div id="lock-screen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#1a1240,#2d1b69);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;padding:20px;box-sizing:border-box">
+<div style="text-align:center;max-width:380px;width:100%;padding:2rem 1.5rem;background:rgba(255,255,255,0.08);border-radius:20px;border:1px solid rgba(255,255,255,0.15)">
+<div style="font-size:44px;margin-bottom:10px">&#128274;</div>
+<h2 style="color:white;margin:0 0 6px;font-size:1.1rem;font-weight:700">Acces Prive</h2>
+<p style="color:rgba(255,255,255,0.6);font-size:12px;margin:0 0 18px;line-height:1.5">Entre ton code pour acceder a l atelier<br>&#x0643;&#x0648;&#x062f; &#x0627;&#x0644;&#x062f;&#x062e;&#x0648;&#x0644;</p>
+<input id="code-inp" type="text" placeholder="Ex: SARA2026" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+  style="width:100%;padding:14px;font-size:18px;letter-spacing:3px;border:2px solid rgba(255,255,255,0.3);border-radius:10px;text-align:center;background:rgba(255,255,255,0.15);color:white;box-sizing:border-box;-webkit-appearance:none">
+<br>
+<button onclick="unlockNow()" style="margin-top:14px;width:100%;padding:15px;background:#7F77DD;color:white;border:none;border-radius:10px;cursor:pointer;font-size:16px;font-weight:600;-webkit-appearance:none;touch-action:manipulation">
+Acceder &#10132;</button>
+<p id="err-msg" style="color:#ff6b6b;font-size:13px;display:none;margin-top:12px;line-height:1.5">
+Code invalide. Verifie et reessaie.<br>
+<span style="font-size:11px;opacity:0.8">Contacte la formatrice si le probleme persiste.</span>
+</p>
+<p style="color:rgba(255,255,255,0.3);font-size:10px;margin-top:18px">Acces 8 jours - Protege - Non transferable</p>
+</div>
+</div>
+
+<div id="timer-box" style="display:none;position:fixed;bottom:12px;right:12px;background:rgba(26,18,64,0.92);color:white;padding:8px 14px;border-radius:20px;font-size:11px;z-index:9998;border:1px solid rgba(127,119,221,0.4)">
+&#9201; <span id="timer-val">--</span>
+</div>
+
+<script>
+(function(){
+// Codes valides - insensibles a la casse
+var CODES = ["SARA2026","GOOGLE01","META0001","SEOJLB01"];
+var DUREE_HEURES = 192; // 8 jours
+var PFX = "atelier_secure_v2_";
+
+function unlockNow(){
+  var raw = document.getElementById("code-inp").value;
+  var code = raw.trim().toUpperCase().replace(/\s/g,"");
+  var errEl = document.getElementById("err-msg");
+  errEl.style.display = "none";
+  
+  if(CODES.indexOf(code) === -1){
+    errEl.style.display = "block";
+    document.getElementById("code-inp").style.borderColor = "#ff6b6b";
+    setTimeout(function(){ document.getElementById("code-inp").style.borderColor = "rgba(255,255,255,0.3)"; }, 2000);
+    return;
+  }
+  
+  var key = PFX + code;
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch(e){}
+  var expiry = stored ? parseInt(stored) : Date.now() + DUREE_HEURES * 3600000;
+  try { if(!stored) localStorage.setItem(key, expiry); } catch(e){}
+  
+  if(Date.now() > expiry){
+    errEl.textContent = "Acces expire. Contacte la formatrice.";
+    errEl.style.display = "block";
+    return;
+  }
+  
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("timer-box").style.display = "block";
+  runTimer(expiry);
+}
+
+function runTimer(exp){
+  function tick(){
+    var left = Math.max(0, exp - Date.now());
+    var j = Math.floor(left/86400000);
+    var h = Math.floor((left%86400000)/3600000);
+    var m = Math.floor((left%3600000)/60000);
+    var el = document.getElementById("timer-val");
+    if(el) el.textContent = j+"j "+h+"h "+m+"min";
+    if(left <= 0){
+      var ls = document.getElementById("lock-screen");
+      if(ls) ls.style.display = "flex";
+    }
+  }
+  tick();
+  setInterval(tick, 30000);
+}
+
+window.addEventListener("load", function(){
+  // Verif si deja connecte
+  for(var i=0; i<CODES.length; i++){
+    var s = null;
+    try { s = localStorage.getItem(PFX+CODES[i]); } catch(e){}
+    if(s && Date.now() < parseInt(s)){
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("timer-box").style.display = "block";
+      runTimer(parseInt(s));
+      break;
+    }
+  }
+  
+  var inp = document.getElementById("code-inp");
+  if(inp){
+    inp.addEventListener("keypress", function(e){ if(e.key==="Enter") unlockNow(); });
+    // Convertir en majuscules en temps reel
+    inp.addEventListener("input", function(){
+      var pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+  }
+});
+
+// ANTI-COPIE
+document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+document.addEventListener("selectstart", function(e){ 
+  if(e.target.id !== "code-inp") e.preventDefault(); 
+});
+document.addEventListener("copy", function(e){ e.preventDefault(); });
+document.addEventListener("keydown", function(e){
+  var k = e.key ? e.key.toLowerCase() : "";
+  if((e.ctrlKey||e.metaKey) && ["s","u","c","a","p","i","j"].includes(k)) e.preventDefault();
+  if(k === "f12") e.preventDefault();
+  if(e.shiftKey && e.ctrlKey && ["i","j","c"].includes(k)) e.preventDefault();
+});
+var ps = document.createElement("style");
+ps.textContent = "@media print{body{display:none!important;}} *:not(input):not(textarea){-webkit-user-select:none!important;-moz-user-select:none!important;user-select:none!important;}";
+document.head.appendChild(ps);
+})();
+</script>
+
+
+<div class="header">
+  <div>
+    <h1>📊 Atelier 3 – KPIs & Analyse de Performance</h1>
+    <div class="ar">ورشة عملية 3 – مؤشرات الأداء وتحليل نتائج الحملات</div>
+  </div>
+  <div style="background:white;color:var(--purple);padding:6px 16px;border-radius:20px;font-weight:700;font-size:0.9rem;">EX 1→3</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('ex1',this)">📈 EX1 – Tableau de bord</button>
+  <button class="tab" onclick="showTab('ex2',this)">🔻 EX2 – Funnel & Analyse</button>
+  <button class="tab" onclick="showTab('ex3',this)">🎯 EX3 – Optimisation</button>
+  <button class="tab" onclick="showTab('quiz',this)">🧠 Quiz KPIs</button>
+</div>
+
+<div class="main">
+
+  <!-- ══════ EX 1 : TABLEAU DE BORD ══════ -->
+  <div id="ex1" class="section active">
+    <div class="card">
+      <div class="card-title">📈 Exercice 1 – Saisir et Analyser vos KPIs</div>
+      <div class="card-ar">إدخال وتحليل مؤشرات أداء حملتك الإعلانية</div>
+      <p style="font-size:0.88rem;color:#555;margin-bottom:16px;">Entrez les données de votre campagne pour calculer automatiquement tous les KPIs.</p>
+
+      <h3 style="font-size:0.9rem;color:var(--purple);margin-bottom:12px;">📥 Données de la campagne</h3>
+      <div class="grid3">
+        <div>
+          <label>Plateforme</label>
+          <select id="platform" onchange="calcKPIs()">
+            <option>Google Ads</option><option>Facebook Ads</option>
+            <option>Instagram Ads</option><option>TikTok Ads</option>
+          </select>
+        </div>
+        <div>
+          <label>Budget dépensé (DH)</label>
+          <input type="number" id="spend" value="1500" oninput="calcKPIs()" />
+        </div>
+        <div>
+          <label>Durée (jours)</label>
+          <input type="number" id="duration" value="30" oninput="calcKPIs()" />
+        </div>
+        <div>
+          <label>Impressions</label>
+          <input type="number" id="impressions" value="85000" oninput="calcKPIs()" />
+        </div>
+        <div>
+          <label>Clics</label>
+          <input type="number" id="clicks" value="1700" oninput="calcKPIs()" />
+        </div>
+        <div>
+          <label>Conversions (ventes/leads)</label>
+          <input type="number" id="conversions" value="51" oninput="calcKPIs()" />
+        </div>
+        <div>
+          <label>Revenu total généré (DH)</label>
+          <input type="number" id="revenue" value="9180" oninput="calcKPIs()" />
+        </div>
+        <div>
+          <label>Coût produit / service (DH)</label>
+          <input type="number" id="cogs" value="4590" oninput="calcKPIs()" />
+        </div>
+        <div>
+          <label>Secteur d'activité</label>
+          <select id="sector" onchange="calcKPIs()">
+            <option>E-commerce mode</option>
+            <option>Restaurant / Food</option>
+            <option>Coaching / Formation</option>
+            <option>Immobilier</option>
+            <option>Beauté / Cosmétique</option>
+            <option>Services B2B</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <h3 style="font-size:0.9rem;color:var(--purple);margin:20px 0 12px;">📊 Résultats KPIs calculés</h3>
+      <div class="kpi-grid" id="kpiGrid">
+        <!-- JS populated -->
+      </div>
+
+      <!-- Bar chart -->
+      <h3 style="font-size:0.9rem;color:var(--purple);margin:16px 0 10px;">📉 Visualisation – Funnel de conversion</h3>
+      <div class="chart-container">
+        <div class="bar-chart" id="funnelChart"></div>
+        <div style="display:flex;justify-content:space-around;margin-top:6px;" id="funnelLabels"></div>
+      </div>
+
+      <!-- Performance table -->
+      <h3 style="font-size:0.9rem;color:var(--purple);margin:16px 0 10px;">📋 Analyse par indicateur</h3>
+      <table class="perf-table" id="perfTable">
+        <thead>
+          <tr>
+            <th>KPI</th><th>Valeur</th><th>Référence marché</th><th>Statut</th><th>Conseil</th>
+          </tr>
+        </thead>
+        <tbody id="perfBody"></tbody>
+      </table>
+
+      <div id="globalAlert" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- ══════ EX 2 : FUNNEL ══════ -->
+  <div id="ex2" class="section">
+    <div class="card">
+      <div class="card-title">🔻 Exercice 2 – Analyser son Tunnel de Conversion</div>
+      <div class="card-ar">تحليل قمع التحويل ومعرفة نقاط الخسارة</div>
+
+      <div class="grid2">
+        <div>
+          <label>Impressions (vues)</label>
+          <input type="number" id="f_imp" value="100000" oninput="renderFunnel()" />
+          <label>Clics sur l'annonce</label>
+          <input type="number" id="f_clicks" value="3000" oninput="renderFunnel()" />
+          <label>Visites page de destination</label>
+          <input type="number" id="f_visits" value="2400" oninput="renderFunnel()" />
+          <label>Ajout au panier / Inscription form.</label>
+          <input type="number" id="f_cart" value="480" oninput="renderFunnel()" />
+          <label>Conversions finales (achats/leads)</label>
+          <input type="number" id="f_conv" value="96" oninput="renderFunnel()" />
+        </div>
+        <div>
+          <h3 style="font-size:0.9rem;color:var(--purple);margin-bottom:12px;">📐 Visualisation du tunnel</h3>
+          <div class="funnel" id="funnelViz"></div>
+          <div id="funnelInsights" style="margin-top:16px;"></div>
+        </div>
+      </div>
+
+      <div class="tip" style="margin-top:16px;">
+        💡 <strong>Où se perd votre trafic ?</strong> Si les clics sont élevés mais les visites basses → problème de landing page (lenteur, 404). Si panier élevé mais achats bas → friction au paiement (frais de port, pas de paiement mobile).
+        <div class="tip-ar">أين يضيع جمهورك؟ نقرات عالية + زيارات منخفضة = مشكلة في صفحة الهبوط | سلة عالية + شراء منخفض = عائق في عملية الدفع</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ EX 3 : OPTIMISATION ══════ -->
+  <div id="ex3" class="section">
+    <div class="card">
+      <div class="card-title">🎯 Exercice 3 – Plan d'Optimisation des Campagnes</div>
+      <div class="card-ar">خطة تحسين الحملات الإعلانية</div>
+
+      <p style="font-size:0.88rem;color:#555;margin-bottom:16px;">
+        Identifiez les problèmes et générez un plan d'action pour optimiser vos campagnes.
+      </p>
+
+      <div class="grid2">
+        <div>
+          <h3 style="font-size:0.9rem;color:var(--red);margin-bottom:10px;">❌ Problèmes identifiés</h3>
+          <div id="problemChecks">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:0.9rem;color:var(--green);margin-bottom:10px;">✅ Actions recommandées</h3>
+          <div id="actionPlan" style="font-size:0.88rem;color:#444;"></div>
+        </div>
+      </div>
+
+      <h3 style="font-size:0.9rem;color:var(--purple);margin:20px 0 10px;">📅 Planning d'optimisation hebdomadaire</h3>
+      <div id="weeklyPlan" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;"></div>
+
+      <div class="tip" style="margin-top:16px;">
+        💡 <strong>La règle des 7 jours :</strong> Ne touchez pas aux campagnes avant 7 jours ! Meta et Google ont besoin de cette période pour apprendre et optimiser (phase d'apprentissage).
+        <div class="tip-ar">قاعدة 7 أيام: لا تغير شيئاً في حملتك قبل 7 أيام! ميتا وغوغل يحتاجان هذه المدة للتعلم والتحسين التلقائي</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ QUIZ ══════ -->
+  <div id="quiz" class="section">
+    <div class="card">
+      <div class="card-title">🧠 Quiz – Maîtrisez vos KPIs Marketing</div>
+      <div class="card-ar">اختبر معلوماتك في مؤشرات الأداء التسويقية</div>
+
+      <div id="quizContainer"></div>
+      <div id="quizScore" style="margin-top:20px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── TABS ────────────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='ex2') renderFunnel();
+  if(id==='ex3') renderOptim();
+  if(id==='quiz') renderQuiz();
+}
+
+// ── CALC KPIs ───────────────────────────────────────────────────
+function calcKPIs() {
+  const spend = parseFloat(document.getElementById('spend').value)||0;
+  const imps = parseFloat(document.getElementById('impressions').value)||1;
+  const clks = parseFloat(document.getElementById('clicks').value)||0;
+  const convs = parseFloat(document.getElementById('conversions').value)||0;
+  const rev = parseFloat(document.getElementById('revenue').value)||0;
+  const cogs = parseFloat(document.getElementById('cogs').value)||0;
+  const dur = parseFloat(document.getElementById('duration').value)||1;
+
+  const ctr = (clks/imps*100).toFixed(2);
+  const cpc = (spend/clks).toFixed(2);
+  const cpm = (spend/imps*1000).toFixed(2);
+  const cr = (convs/clks*100).toFixed(2);
+  const cpa = (spend/convs).toFixed(2);
+  const roas = (rev/spend).toFixed(2);
+  const profit = rev - cogs - spend;
+  const roi = ((profit/spend)*100).toFixed(0);
+
+  // KPI CARDS
+  const kpis = [
+    { label:'CTR', ar:'معدل النقر', value:ctr+'%', sub:'Clics/Impressions', color:ctr>1?'var(--green)':ctr>0.5?'var(--orange)':'var(--red)' },
+    { label:'CPC', ar:'تكلفة النقرة', value:cpc+' DH', sub:'Coût par clic', color:cpc<5?'var(--green)':cpc<10?'var(--orange)':'var(--red)' },
+    { label:'CPA', ar:'تكلفة الاكتساب', value:cpa+' DH', sub:'Coût par conversion', color:cpa<100?'var(--green)':cpa<200?'var(--orange)':'var(--red)' },
+    { label:'ROAS', ar:'عائد الإنفاق', value:roas+'x', sub:'Revenu/Dépense', color:roas>=4?'var(--green)':roas>=2?'var(--orange)':'var(--red)' },
+    { label:'ROI', ar:'العائد على الاستثمار', value:(roi>0?'+':'')+roi+'%', sub:'Rentabilité nette', color:roi>=50?'var(--green)':roi>=0?'var(--orange)':'var(--red)' },
+    { label:'CPM', ar:'تكلفة 1000 ظهور', value:cpm+' DH', sub:'Pour 1000 impressions', color:'var(--purple)' },
+    { label:'Conv.Rate', ar:'معدل التحويل', value:cr+'%', sub:'Conversions/Clics', color:cr>=2?'var(--green)':cr>=1?'var(--orange)':'var(--red)' },
+    { label:'Profit', ar:'الربح الصافي', value:(profit>0?'+':'')+Math.round(profit)+' DH', sub:'Après pub+coût produit', color:profit>0?'var(--green)':'var(--red)' },
+  ];
+
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
+    <div class="kpi-card" style="background:${k.color};">
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-ar">${k.ar}</div>
+    </div>`).join('');
+
+  // Funnel chart
+  const funnelData = [
+    { label:'Impres.', val:imps, color:'#E3F2FD' },
+    { label:'Clics', val:clks, color:'#1565C0' },
+    { label:'Conv.', val:convs, color:'#2E7D32' },
+  ];
+  const maxVal = imps;
+  document.getElementById('funnelChart').innerHTML = funnelData.map(f=>`
+    <div class="bar-wrap">
+      <div class="bar" style="height:${Math.max(8,f.val/maxVal*140)}px;background:${f.color};">
+        <div class="bar-tooltip">${f.val.toLocaleString()}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('funnelLabels').innerHTML = funnelData.map(f=>`
+    <span class="bar-label">${f.label}<br><strong>${f.val.toLocaleString()}</strong></span>`).join('');
+
+  // Performance table
+  const benchmarks = [
+    { kpi:'CTR', val:parseFloat(ctr), unit:'%', good:2, warn:0.8, ref:'1-3% (Recherche)', unit2:'%',
+      adviceOk:'Excellent CTR ! Vos annonces sont pertinentes.', adviceWarn:'CTR moyen. Testez de nouveaux titres et hooks.', adviceBad:'CTR faible. Revoyez le ciblage et les visuels.' },
+    { kpi:'CPC (DH)', val:parseFloat(cpc), unit:' DH', good:5, warn:10, invert:true, ref:'1-8 DH (Maroc)',
+      adviceOk:'Bon CPC. Gardez votre stratégie d\'enchères actuelle.', adviceWarn:'CPC élevé. Améliorez le Quality Score et le ciblage.', adviceBad:'CPC trop élevé. Ajoutez des mots-clés négatifs.' },
+    { kpi:'Taux de conversion', val:parseFloat(cr), unit:'%', good:2, warn:1, ref:'1-4% e-commerce',
+      adviceOk:'Excellent taux ! La landing page est efficace.', adviceWarn:'Taux moyen. Optimisez la page de destination.', adviceBad:'Taux faible. Revoyez le parcours d\'achat complet.' },
+    { kpi:'ROAS', val:parseFloat(roas), unit:'x', good:4, warn:2, ref:'> 4x (rentable)',
+      adviceOk:'ROAS excellent. Pensez à augmenter le budget.', adviceWarn:'ROAS acceptable mais à améliorer.', adviceBad:'ROAS insuffisant. La campagne n\'est pas rentable.' },
+    { kpi:'ROI Net', val:parseFloat(roi), unit:'%', good:50, warn:0, ref:'> 0% (rentable)',
+      adviceOk:'ROI positif ! La campagne génère des bénéfices.', adviceWarn:'ROI faible mais positif. Optimisez.', adviceBad:'Campagne déficitaire. Action urgente requise.' },
+  ];
+
+  document.getElementById('perfBody').innerHTML = benchmarks.map(b=>{
+    let status, cls, advice;
+    if(b.invert) {
+      if(b.val<=b.good){status='✅ Excellent';cls='status-ok';advice=b.adviceOk;}
+      else if(b.val<=b.warn){status='⚠️ Attention';cls='status-warn';advice=b.adviceWarn;}
+      else{status='❌ Critique';cls='status-bad';advice=b.adviceBad;}
+    } else {
+      if(b.val>=b.good){status='✅ Excellent';cls='status-ok';advice=b.adviceOk;}
+      else if(b.val>=b.warn){status='⚠️ Attention';cls='status-warn';advice=b.adviceWarn;}
+      else{status='❌ Critique';cls='status-bad';advice=b.adviceBad;}
+    }
+    return `<tr>
+      <td><strong>${b.kpi}</strong></td>
+      <td><strong>${b.val}${b.unit}</strong></td>
+      <td style="color:#888;font-size:0.82rem;">${b.ref}</td>
+      <td><span class="status-badge ${cls}">${status}</span></td>
+      <td style="font-size:0.82rem;color:#555;">${advice}</td>
+    </tr>`;
+  }).join('');
+
+  // Global alert
+  const roiN = parseFloat(roi);
+  const alertType = roiN>=50?'ok':roiN>=0?'warn':'bad';
+  const alerts = {
+    ok: { icon:'🟢', msg:'Campagne rentable ! ROI positif.', ar:'الحملة مربحة! العائد إيجابي' },
+    warn: { icon:'🟡', msg:'Campagne borderline. Optimisations nécessaires pour améliorer la rentabilité.', ar:'الحملة على الحافة. تحسينات ضرورية' },
+    bad: { icon:'🔴', msg:'Campagne déficitaire ! Arrêtez ou reformulez immédiatement votre stratégie.', ar:'الحملة خاسرة! أوقفها أو أعد صياغة استراتيجيتك فوراً' },
+  };
+  const a = alerts[alertType];
+  document.getElementById('globalAlert').innerHTML = `
+    <div class="alert alert-${alertType}">
+      <strong>${a.icon} ${a.msg}</strong>
+      <div class="alert-ar">${a.ar}</div>
+    </div>`;
+}
+calcKPIs();
+
+// ── FUNNEL ──────────────────────────────────────────────────────
+function renderFunnel() {
+  const imp = parseFloat(document.getElementById('f_imp').value)||1;
+  const clk = parseFloat(document.getElementById('f_clicks').value)||0;
+  const vis = parseFloat(document.getElementById('f_visits').value)||0;
+  const cart = parseFloat(document.getElementById('f_cart').value)||0;
+  const conv = parseFloat(document.getElementById('f_conv').value)||0;
+
+  const steps = [
+    { label:'Impressions 👁', val:imp, color:'#1565C0', next:clk },
+    { label:'Clics 🖱️', val:clk, color:'#7B1FA2', next:vis },
+    { label:'Visites 🌐', val:vis, color:'#E65100', next:cart },
+    { label:'Ajout panier 🛒', val:cart, color:'#2E7D32', next:conv },
+    { label:'Conversions ✅', val:conv, color:'#CC0000', next:null },
+  ];
+  const maxWidth = 380;
+
+  document.getElementById('funnelViz').innerHTML = steps.map((step, i) => {
+    const w = Math.max(60, (step.val / imp) * maxWidth);
+    const pct = i > 0 ? ((step.val / steps[i-1].val)*100).toFixed(1) : 100;
+    const lostPct = step.next !== null ? (((step.val - step.next)/step.val)*100).toFixed(1) : null;
+    return `
+      <div class="funnel-step" style="width:${w}px;background:${step.color};font-size:0.82rem;">
+        ${step.label}<br><strong>${step.val.toLocaleString()}</strong>
+        ${i>0?`<span style="font-size:0.7rem;opacity:0.8;margin-left:4px;">(${pct}% du précédent)</span>`:''}
+      </div>
+      ${step.next !== null ? `<div class="funnel-rate">⬇ ${lostPct}% de perte (${Math.round(step.val-step.next).toLocaleString()} perdus)</div>` : ''}`;
+  }).join('');
+
+  // Insights
+  const ctr2 = (clk/imp*100).toFixed(2);
+  const bounceRate = vis>0 ? ((1 - cart/vis)*100).toFixed(1) : 0;
+  const cartAbandonment = cart>0 ? ((1-conv/cart)*100).toFixed(1) : 0;
+
+  const insights = [];
+  if(ctr2 < 1) insights.push({ type:'bad', msg:`CTR de ${ctr2}% trop bas. Améliorez vos visuels et titres d'annonce.`, ar:'معدل النقر منخفض: حسّن الصور والعناوين' });
+  else insights.push({ type:'ok', msg:`CTR de ${ctr2}% : vos annonces sont attractives.`, ar:`معدل النقر ${ctr2}% جيد` });
+  
+  if(cartAbandonment > 70) insights.push({ type:'bad', msg:`${cartAbandonment}% d'abandon panier ! Simplifiez le checkout, ajoutez livraison gratuite.`, ar:'نسبة التخلي عن السلة مرتفعة: بسّط عملية الدفع' });
+  
+  document.getElementById('funnelInsights').innerHTML = insights.map(ins=>`
+    <div class="alert alert-${ins.type}" style="font-size:0.83rem;">
+      ${ins.type==='ok'?'✅':'❌'} ${ins.msg}
+      <div class="alert-ar">${ins.ar}</div>
+    </div>`).join('');
+}
+
+// ── OPTIMISATION ────────────────────────────────────────────────
+function renderOptim() {
+  const problems = [
+    { id:'p1', label:'CTR inférieur à 1%', ar:'معدل النقر أقل من 1%', actions:['Testez 3 titres différents (A/B Test)','Changez le visuel ou vidéo principale','Vérifiez la cohérence annonce ↔ audience'] },
+    { id:'p2', label:'CPC trop élevé (> 8 DH)', ar:'تكلفة النقرة مرتفعة (+8 درهم)', actions:['Ajoutez des mots-clés négatifs','Améliorez le Quality Score','Réduisez la concurrence sur les enchères'] },
+    { id:'p3', label:'Taux de conversion < 1%', ar:'معدل التحويل أقل من 1%', actions:['Optimisez la landing page (vitesse, mobile)','Simplifiez le formulaire/checkout','Ajoutez des preuves sociales (avis clients)'] },
+    { id:'p4', label:'ROAS < 2 (non rentable)', ar:'عائد الإنفاق أقل من 2 (غير مربح)', actions:['Augmentez le prix moyen du panier','Ajoutez des offres de cross-sell/upsell','Réduisez les coûts publicitaires'] },
+    { id:'p5', label:'Audience trop restreinte', ar:'الجمهور المستهدف صغير جداً', actions:['Élargissez la tranche d\'âge','Ajoutez des intérêts similaires','Créez une audience Lookalike'] },
+    { id:'p6', label:'Budget épuisé trop vite', ar:'نفاد الميزانية بسرعة', actions:['Définissez un budget journalier fixe','Limitez la diffusion aux heures peak','Excluez les zones non converties'] },
+  ];
+
+  document.getElementById('problemChecks').innerHTML = problems.map(p=>`
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;cursor:pointer;padding:10px;border:1.5px solid var(--border);border-radius:8px;transition:all 0.2s;" 
+           onmouseover="this.style.borderColor='var(--red)'" onmouseout="this.style.borderColor='var(--border)'">
+      <input type="checkbox" id="${p.id}" onchange="renderActions()" style="width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--red);">
+      <span style="font-size:0.87rem;"><strong>${p.label}</strong>
+        <br><span style="font-family:'Tajawal',sans-serif;direction:rtl;display:block;color:#888;font-size:0.8rem;">${p.ar}</span>
+      </span>
+    </label>`).join('');
+
+  document.getElementById('actionPlan').innerHTML = `<p style="color:#aaa;font-style:italic;">Cochez les problèmes identifiés pour voir les actions recommandées...</p>`;
+  
+  // Weekly plan
+  const days = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const tasks = ['Vérifier KPIs','A/B Test visuels','Rapport perf.','Ajuster budget','Nouveau créatif','Analyse concur.','Planning semaine'];
+  document.getElementById('weeklyPlan').innerHTML = days.map((d,i)=>`
+    <div style="background:white;border-radius:8px;padding:10px;border:1.5px solid var(--border);text-align:center;">
+      <div style="font-weight:700;color:var(--purple);font-size:0.82rem;margin-bottom:6px;">${d}</div>
+      <div style="font-size:0.72rem;color:#555;line-height:1.4;">${tasks[i]}</div>
+    </div>`).join('');
+}
+
+function renderActions() {
+  const problems = [
+    { id:'p1', actions:['Testez 3 titres différents (A/B Test)','Changez le visuel ou vidéo principale','Vérifiez la cohérence annonce ↔ audience'] },
+    { id:'p2', actions:['Ajoutez des mots-clés négatifs (Google Ads)','Améliorez le Quality Score','Réduisez la concurrence sur les enchères'] },
+    { id:'p3', actions:['Optimisez la landing page (vitesse, mobile)','Simplifiez le formulaire/checkout','Ajoutez des preuves sociales (avis clients)'] },
+    { id:'p4', actions:['Augmentez le prix moyen du panier','Ajoutez des offres cross-sell/upsell','Réduisez les coûts publicitaires'] },
+    { id:'p5', actions:['Élargissez la tranche d\'âge','Ajoutez des intérêts similaires','Créez une audience Lookalike'] },
+    { id:'p6', actions:['Définissez un budget journalier fixe','Limitez la diffusion aux heures peak','Excluez les zones non converties'] },
+  ];
+  
+  const checked = problems.filter(p => document.getElementById(p.id) && document.getElementById(p.id).checked);
+  
+  if(checked.length === 0) {
+    document.getElementById('actionPlan').innerHTML = `<p style="color:#aaa;font-style:italic;">Cochez les problèmes identifiés...</p>`;
+    return;
+  }
+  
+  const allActions = checked.flatMap(p => p.actions);
+  document.getElementById('actionPlan').innerHTML = allActions.map((a,i)=>`
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="background:var(--green);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">${i+1}</span>
+      <span style="font-size:0.87rem;">${a}</span>
+    </div>`).join('');
+}
+
+// ── QUIZ ────────────────────────────────────────────────────────
+const quizQuestions = [
+  {
+    q:"Qu'est-ce que le CTR ? / ما هو CTR؟",
+    options:["Cost To Reach – coût pour atteindre 1000 personnes","Click-Through Rate – taux de clics par rapport aux impressions","Conversion Tracking Rate – taux de suivi des conversions","Customer Targeting Ratio – ratio de ciblage client"],
+    correct:1, explanation:"CTR = Clics / Impressions × 100. Il mesure l'attractivité de votre annonce. Un bon CTR sur Google Search = > 2%."
+  },
+  {
+    q:"Votre campagne a 500 clics, 10 conversions et a coûté 1000 DH. Quel est votre CPA ?",
+    options:["10 DH","50 DH","100 DH","200 DH"],
+    correct:2, explanation:"CPA = Budget / Conversions = 1000 / 10 = 100 DH par conversion."
+  },
+  {
+    q:"Un ROAS de 3x signifie que... / ROAS 3x يعني...",
+    options:["Vous avez perdu 3 fois votre budget","Pour 1 DH dépensé, vous en gagnez 3 DH","Vous avez 3 fois plus de clics que de conversions","Votre taux de conversion est de 3%"],
+    correct:1, explanation:"ROAS = Revenu / Dépenses pub. ROAS 3x = 3 DH de revenu pour 1 DH investi. Un ROAS > 4x est généralement considéré comme rentable."
+  },
+  {
+    q:"Quelle action recommandez-vous si le ROAS est de 1.5x ?",
+    options:["Doubler le budget immédiatement","Améliorer la landing page et optimiser le ciblage","Arrêter définitivement la campagne","Changer de plateforme publicitaire"],
+    correct:1, explanation:"ROAS 1.5x = campagne déficitaire (revenu ne couvre pas les coûts). Avant d'arrêter, optimisez : meilleure page de destination, ciblage plus précis, meilleur CTA."
+  },
+  {
+    q:"Au Maroc, quel est le CPC moyen approximatif pour Google Ads ?",
+    options:["0.1 - 0.5 DH","1 - 8 DH","15 - 30 DH","50 - 100 DH"],
+    correct:1, explanation:"En moyenne au Maroc, le CPC Google Ads varie entre 1 et 8 DH selon le secteur. Les secteurs comme l'immobilier ou la finance peuvent avoir des CPC plus élevés."
+  },
+  {
+    q:"Le retargeting cible principalement... / الريتارجتينغ يستهدف...",
+    options:["Les nouveaux visiteurs uniquement","Les personnes ayant déjà interagi avec votre marque","Uniquement les clients qui ont acheté","Les utilisateurs de la concurrence"],
+    correct:1, explanation:"Le retargeting (reciblage) vise les personnes qui ont déjà visité votre site, vu vos produits ou abandonné leur panier. Il est 2 à 3x plus efficace que le ciblage froid."
+  },
+];
+
+let quizAnswers = {};
+function renderQuiz() {
+  document.getElementById('quizContainer').innerHTML = quizQuestions.map((q,qi)=>`
+    <div style="margin-bottom:24px;padding:20px;background:var(--cream);border-radius:10px;border:1.5px solid var(--border);">
+      <div class="quiz-q">${qi+1}. ${q.q}</div>
+      <div class="quiz-options" id="qOpts${qi}">
+        ${q.options.map((opt,oi)=>`
+          <div class="quiz-opt" id="qOpt${qi}_${oi}" onclick="answerQuiz(${qi},${oi})">
+            ${String.fromCharCode(65+oi)}. ${opt}
+          </div>`).join('')}
+      </div>
+      <div id="qFeedback${qi}" style="margin-top:8px;display:none;" class="quiz-feedback"></div>
+    </div>`).join('');
+  document.getElementById('quizScore').innerHTML = '';
+  quizAnswers = {};
+}
+
+function answerQuiz(qi, oi) {
+  if(quizAnswers[qi] !== undefined) return;
+  quizAnswers[qi] = oi;
+  const q = quizQuestions[qi];
+  
+  document.querySelectorAll(`#qOpts${qi} .quiz-opt`).forEach((el,i) => {
+    el.style.pointerEvents = 'none';
+    if(i === q.correct) el.classList.add('correct');
+    else if(i === oi && oi !== q.correct) el.classList.add('wrong');
+  });
+  
+  const fb = document.getElementById(`qFeedback${qi}`);
+  fb.style.display = 'block';
+  fb.style.background = oi===q.correct ? '#e8f5e9' : '#ffebee';
+  fb.style.color = oi===q.correct ? 'var(--green)' : 'var(--red)';
+  fb.innerHTML = `${oi===q.correct?'✅ Correct !':'❌ Incorrect !'} — ${q.explanation}`;
+  
+  if(Object.keys(quizAnswers).length === quizQuestions.length) {
+    const score = Object.keys(quizAnswers).filter(qi => quizAnswers[qi] === quizQuestions[qi].correct).length;
+    const pct = Math.round(score/quizQuestions.length*100);
+    const color = pct>=70?'var(--green)':pct>=50?'var(--orange)':'var(--red)';
+    document.getElementById('quizScore').innerHTML = `
+      <div style="background:${color}15;border:2px solid ${color};border-radius:12px;padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:${color};">${score}/${quizQuestions.length}</div>
+        <div style="font-size:1.1rem;color:${color};margin:6px 0;">${pct}% de réussite</div>
+        <div style="font-size:0.9rem;color:#555;">${pct>=70?'🎉 Excellent ! Vous maîtrisez les KPIs marketing.':pct>=50?'👍 Bien ! Révisez les formules de calcul.':'📚 Continuez à pratiquer avec les exercices.'}</div>
+        <div style="font-family:\'Tajawal\',sans-serif;direction:rtl;font-size:0.88rem;color:#777;margin-top:8px;">
+          ${pct>=70?'ممتاز! أنت تتقن مؤشرات الأداء التسويقية':pct>=50?'جيد! راجع صيغ الحساب':'استمر في التدريب بالتمارين'}
+        </div>
+        <button class="btn btn-purple" onclick="renderQuiz()" style="margin-top:12px;">🔄 Recommencer le quiz</button>
+      </div>`;
+  }
+}
+</script>
+</body>
+</html>

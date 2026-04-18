@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier 1 – Google Ads Simulator | ورشة إعلانات غوغل</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&family=Poppins:wght@400;600;700;800&display=swap');
+
+  :root {
+    --red: #CC0000;
+    --dark: #1a1a1a;
+    --cream: #FDF8F0;
+    --gold: #F0A500;
+    --blue: #1565C0;
+    --green: #2E7D32;
+    --light: #f5f5f5;
+    --border: #e0e0e0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--red);
+    color: white;
+    padding: 18px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  }
+  .header h1 { font-size: 1.25rem; font-weight: 800; }
+  .header .ar { font-family: 'Tajawal', sans-serif; font-size: 1rem; direction: rtl; opacity: 0.9; }
+  .badge-atelier {
+    background: white; color: var(--red);
+    padding: 6px 16px; border-radius: 20px;
+    font-weight: 700; font-size: 0.9rem;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; background: white;
+    border-bottom: 3px solid var(--red);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 22px; cursor: pointer;
+    font-weight: 600; font-size: 0.9rem;
+    white-space: nowrap; border: none; background: none;
+    color: #666; transition: all 0.2s;
+    border-bottom: 3px solid transparent; margin-bottom: -3px;
+  }
+  .tab.active { color: var(--red); border-bottom-color: var(--red); background: #fff9f9; }
+  .tab:hover { color: var(--red); background: #fff5f5; }
+
+  /* MAIN */
+  .main { max-width: 980px; margin: 0 auto; padding: 28px 20px; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: white; border-radius: 12px;
+    border: 1.5px solid var(--border);
+    padding: 24px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--red); margin-bottom: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-ar {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem; color: #888; direction: rtl;
+    margin-bottom: 16px;
+  }
+
+  /* FORM */
+  label { display: block; font-size: 0.85rem; font-weight: 600; color: #444; margin-bottom: 6px; margin-top: 14px; }
+  .label-ar { font-family: 'Tajawal', sans-serif; font-size: 0.8rem; color: #888; direction: rtl; margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 14px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'Poppins', sans-serif; font-size: 0.9rem;
+    color: var(--dark); background: white;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(204,0,0,0.08);
+  }
+  textarea { min-height: 80px; resize: vertical; }
+
+  /* KW TABLE */
+  .kw-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .kw-table th {
+    background: var(--red); color: white;
+    padding: 10px 12px; font-size: 0.82rem; text-align: left;
+  }
+  .kw-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .kw-table tr:hover td { background: #fff5f5; }
+  .kw-table input { padding: 6px 10px; font-size: 0.85rem; }
+  .match-badge {
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  }
+  .match-exact { background: #e8f5e9; color: var(--green); }
+  .match-phrase { background: #e3f2fd; color: var(--blue); }
+  .match-broad  { background: #fff3e0; color: #E65100; }
+
+  /* BUDGET CALCULATOR */
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .calc-result {
+    background: linear-gradient(135deg, var(--red), #880000);
+    color: white; border-radius: 12px; padding: 20px;
+    margin-top: 20px;
+  }
+  .calc-result h3 { font-size: 1rem; margin-bottom: 14px; opacity: 0.9; }
+  .metric-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .metric-row:last-child { border: none; }
+  .metric-label { font-size: 0.88rem; opacity: 0.85; }
+  .metric-value { font-size: 1.2rem; font-weight: 700; }
+  .metric-ar { font-family: 'Tajawal', sans-serif; font-size: 0.8rem; opacity: 0.7; direction: rtl; }
+
+  /* ADS PREVIEW */
+  .ad-preview {
+    border: 1px solid #dadce0; border-radius: 8px;
+    padding: 16px; background: white; margin-top: 16px;
+    max-width: 600px;
+  }
+  .ad-label { font-size: 0.7rem; color: var(--green); font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .ad-url { font-size: 0.85rem; color: #202124; margin-bottom: 2px; }
+  .ad-title-preview {
+    color: var(--blue); font-size: 1.1rem; font-weight: 600;
+    line-height: 1.3; margin-bottom: 4px; cursor: pointer;
+  }
+  .ad-title-preview:hover { text-decoration: underline; }
+  .ad-desc-preview { font-size: 0.85rem; color: #4d5156; line-height: 1.5; }
+  .char-count { font-size: 0.75rem; color: #888; margin-top: 3px; }
+  .char-count.over { color: var(--red); font-weight: 600; }
+
+  /* BTN */
+  .btn {
+    padding: 11px 24px; border: none; border-radius: 8px;
+    font-family: 'Poppins', sans-serif; font-weight: 700;
+    cursor: pointer; font-size: 0.9rem; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--red); color: white; }
+  .btn-primary:hover { background: #990000; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(204,0,0,0.3); }
+  .btn-secondary { background: var(--blue); color: white; margin-left: 10px; }
+  .btn-add { background: var(--green); color: white; font-size: 0.8rem; padding: 7px 16px; }
+  .btn-del { background: #f44336; color: white; font-size: 0.75rem; padding: 5px 10px; border-radius: 6px; border: none; cursor: pointer; }
+
+  /* SCORE */
+  .score-section { text-align: center; padding: 24px; }
+  .score-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--red); color: white;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 0 auto 16px; font-weight: 800;
+  }
+  .score-num { font-size: 2.5rem; line-height: 1; }
+  .score-label { font-size: 0.75rem; opacity: 0.8; }
+
+  /* TIPS */
+  .tip {
+    background: #fff8e1; border-left: 4px solid var(--gold);
+    padding: 12px 16px; border-radius: 0 8px 8px 0;
+    font-size: 0.88rem; margin-top: 12px;
+  }
+  .tip-ar { font-family: 'Tajawal', sans-serif; direction: rtl; color: #555; font-size: 0.85rem; margin-top: 4px; }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 6px; background: #eee; border-radius: 3px;
+    margin-bottom: 20px; overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: var(--red); border-radius: 3px; transition: width 0.4s; }
+
+  /* STEP INDICATOR */
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; }
+  .step-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid var(--border); background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: #999;
+  }
+  .step-dot.done { background: var(--green); color: white; border-color: var(--green); }
+  .step-dot.active { background: var(--red); color: white; border-color: var(--red); }
+
+  @media (max-width: 640px) {
+    .calc-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div id="lock-screen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#1a1240,#2d1b69);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;padding:20px;box-sizing:border-box">
+<div style="text-align:center;max-width:380px;width:100%;padding:2rem 1.5rem;background:rgba(255,255,255,0.08);border-radius:20px;border:1px solid rgba(255,255,255,0.15)">
+<div style="font-size:44px;margin-bottom:10px">&#128274;</div>
+<h2 style="color:white;margin:0 0 6px;font-size:1.1rem;font-weight:700">Acces Prive</h2>
+<p style="color:rgba(255,255,255,0.6);font-size:12px;margin:0 0 18px;line-height:1.5">Entre ton code pour acceder a l atelier<br>&#x0643;&#x0648;&#x062f; &#x0627;&#x0644;&#x062f;&#x062e;&#x0648;&#x0644;</p>
+<input id="code-inp" type="text" placeholder="Ex: SARA2026" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+  style="width:100%;padding:14px;font-size:18px;letter-spacing:3px;border:2px solid rgba(255,255,255,0.3);border-radius:10px;text-align:center;background:rgba(255,255,255,0.15);color:white;box-sizing:border-box;-webkit-appearance:none">
+<br>
+<button onclick="unlockNow()" style="margin-top:14px;width:100%;padding:15px;background:#7F77DD;color:white;border:none;border-radius:10px;cursor:pointer;font-size:16px;font-weight:600;-webkit-appearance:none;touch-action:manipulation">
+Acceder &#10132;</button>
+<p id="err-msg" style="color:#ff6b6b;font-size:13px;display:none;margin-top:12px;line-height:1.5">
+Code invalide. Verifie et reessaie.<br>
+<span style="font-size:11px;opacity:0.8">Contacte la formatrice si le probleme persiste.</span>
+</p>
+<p style="color:rgba(255,255,255,0.3);font-size:10px;margin-top:18px">Acces 8 jours - Protege - Non transferable</p>
+</div>
+</div>
+
+<div id="timer-box" style="display:none;position:fixed;bottom:12px;right:12px;background:rgba(26,18,64,0.92);color:white;padding:8px 14px;border-radius:20px;font-size:11px;z-index:9998;border:1px solid rgba(127,119,221,0.4)">
+&#9201; <span id="timer-val">--</span>
+</div>
+
+<script>
+(function(){
+// Codes valides - insensibles a la casse
+var CODES = ["SARA2026","GOOGLE01","META0001","SEOJLB01"];
+var DUREE_HEURES = 192; // 8 jours
+var PFX = "atelier_secure_v2_";
+
+function unlockNow(){
+  var raw = document.getElementById("code-inp").value;
+  var code = raw.trim().toUpperCase().replace(/\s/g,"");
+  var errEl = document.getElementById("err-msg");
+  errEl.style.display = "none";
+  
+  if(CODES.indexOf(code) === -1){
+    errEl.style.display = "block";
+    document.getElementById("code-inp").style.borderColor = "#ff6b6b";
+    setTimeout(function(){ document.getElementById("code-inp").style.borderColor = "rgba(255,255,255,0.3)"; }, 2000);
+    return;
+  }
+  
+  var key = PFX + code;
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch(e){}
+  var expiry = stored ? parseInt(stored) : Date.now() + DUREE_HEURES * 3600000;
+  try { if(!stored) localStorage.setItem(key, expiry); } catch(e){}
+  
+  if(Date.now() > expiry){
+    errEl.textContent = "Acces expire. Contacte la formatrice.";
+    errEl.style.display = "block";
+    return;
+  }
+  
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("timer-box").style.display = "block";
+  runTimer(expiry);
+}
+
+function runTimer(exp){
+  function tick(){
+    var left = Math.max(0, exp - Date.now());
+    var j = Math.floor(left/86400000);
+    var h = Math.floor((left%86400000)/3600000);
+    var m = Math.floor((left%3600000)/60000);
+    var el = document.getElementById("timer-val");
+    if(el) el.textContent = j+"j "+h+"h "+m+"min";
+    if(left <= 0){
+      var ls = document.getElementById("lock-screen");
+      if(ls) ls.style.display = "flex";
+    }
+  }
+  tick();
+  setInterval(tick, 30000);
+}
+
+window.addEventListener("load", function(){
+  // Verif si deja connecte
+  for(var i=0; i<CODES.length; i++){
+    var s = null;
+    try { s = localStorage.getItem(PFX+CODES[i]); } catch(e){}
+    if(s && Date.now() < parseInt(s)){
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("timer-box").style.display = "block";
+      runTimer(parseInt(s));
+      break;
+    }
+  }
+  
+  var inp = document.getElementById("code-inp");
+  if(inp){
+    inp.addEventListener("keypress", function(e){ if(e.key==="Enter") unlockNow(); });
+    // Convertir en majuscules en temps reel
+    inp.addEventListener("input", function(){
+      var pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+  }
+});
+
+// ANTI-COPIE
+document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+document.addEventListener("selectstart", function(e){ 
+  if(e.target.id !== "code-inp") e.preventDefault(); 
+});
+document.addEventListener("copy", function(e){ e.preventDefault(); });
+document.addEventListener("keydown", function(e){
+  var k = e.key ? e.key.toLowerCase() : "";
+  if((e.ctrlKey||e.metaKey) && ["s","u","c","a","p","i","j"].includes(k)) e.preventDefault();
+  if(k === "f12") e.preventDefault();
+  if(e.shiftKey && e.ctrlKey && ["i","j","c"].includes(k)) e.preventDefault();
+});
+var ps = document.createElement("style");
+ps.textContent = "@media print{body{display:none!important;}} *:not(input):not(textarea){-webkit-user-select:none!important;-moz-user-select:none!important;user-select:none!important;}";
+document.head.appendChild(ps);
+})();
+</script>
+
+
+<div class="header">
+  <div>
+    <h1>🛠 Atelier 1 – Google Ads Simulator</h1>
+    <div class="ar">ورشة عملية 1 – محاكاة إعلانات غوغل</div>
+  </div>
+  <div class="badge-atelier">EX 1→3</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('ex1', this)">📋 EX1 – Mots-clés</button>
+  <button class="tab" onclick="showTab('ex2', this)">⚙️ EX2 – Structure campagne</button>
+  <button class="tab" onclick="showTab('ex3', this)">💰 EX3 – Budget & ROI</button>
+  <button class="tab" onclick="showTab('preview', this)">👁 Aperçu annonce</button>
+</div>
+
+<div class="main">
+
+  <!-- ══════ EX 1 : MOTS-CLÉS ══════ -->
+  <div id="ex1" class="section active">
+    <div class="card">
+      <div class="card-title">🔍 Exercice 1 – Recherche de Mots-Clés</div>
+      <div class="card-ar">البحث عن الكلمات المفتاحية لمشروعك</div>
+      <p style="font-size:0.88rem; color:#555; margin-bottom:16px;">
+        Renseignez votre projet, puis complétez le tableau avec 10 mots-clés. Choisissez le type de correspondance adapté pour chaque mot-clé.
+      </p>
+
+      <label>Votre projet / نوع مشروعك</label>
+      <input type="text" id="projet" placeholder="Ex: Boutique vêtements femme en ligne au Maroc" />
+
+      <label>Niche / secteur / قطاع النشاط</label>
+      <select id="niche">
+        <option>E-commerce mode</option>
+        <option>Restaurant / Traiteur</option>
+        <option>Immobilier</option>
+        <option>Coaching / Formation</option>
+        <option>Artisanat marocain</option>
+        <option>Beauté & cosmétique</option>
+        <option>Services IT & Web</option>
+        <option>Autre</option>
+      </select>
+
+      <div style="margin-top: 20px;">
+        <table class="kw-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mot-clé / الكلمة المفتاحية</th>
+              <th>Volume/mois</th>
+              <th>Concurrence</th>
+              <th>CPC estimé (DH)</th>
+              <th>Correspondance</th>
+            </tr>
+          </thead>
+          <tbody id="kwBody"></tbody>
+        </table>
+        <button class="btn btn-add" onclick="addKW()" style="margin-top:10px;">+ Ajouter ligne</button>
+      </div>
+
+      <div class="tip">
+        💡 <strong>Astuce :</strong> Privilégiez la correspondance <span style="color:var(--green);font-weight:700">Exact</span> pour les mots à fort CPC et <span style="color:#E65100;font-weight:700">Large</span> pour la découverte.
+        <div class="tip-ar">نصيحة: استخدم المطابقة الدقيقة للكلمات عالية التكلفة، والواسعة للاستكشاف</div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="evalKW()">✅ Évaluer mes mots-clés</button>
+        <button class="btn btn-secondary" onclick="showTab('ex2', document.querySelectorAll('.tab')[1])">→ Exercice 2</button>
+      </div>
+      <div id="kwResult" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ══════ EX 2 : STRUCTURE ══════ -->
+  <div id="ex2" class="section">
+    <div class="card">
+      <div class="card-title">⚙️ Exercice 2 – Structurer votre Campagne Google Ads</div>
+      <div class="card-ar">هيكلة حملتك الإعلانية على غوغل</div>
+
+      <!-- Niveau Campagne -->
+      <div style="background:#fff5f5;border-radius:10px;padding:16px;margin-bottom:16px;">
+        <div style="font-weight:700;color:var(--red);margin-bottom:10px;">🏁 CAMPAGNE</div>
+        <label>Nom de la campagne</label>
+        <input type="text" id="campName" placeholder="Ex: Boutique_Mode_Maroc_Search" />
+        <label>Objectif</label>
+        <select id="campObjectif">
+          <option>Ventes (Sales)</option>
+          <option>Génération de leads</option>
+          <option>Trafic vers le site</option>
+          <option>Notoriété de la marque</option>
+        </select>
+        <div class="calc-grid" style="margin-top:10px;">
+          <div>
+            <label>Réseau</label>
+            <select><option>Réseau de recherche</option><option>Display</option><option>Shopping</option></select>
+          </div>
+          <div>
+            <label>Zone géographique</label>
+            <input type="text" id="geo" placeholder="Casablanca, Maroc..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Groupe 1 -->
+      <div style="background:#e3f2fd;border-radius:10px;padding:16px;margin-bottom:16px;">
+        <div style="font-weight:700;color:var(--blue);margin-bottom:10px;">📁 GROUPE D'ANNONCES 1</div>
+        <label>Nom du groupe</label>
+        <input type="text" id="grp1Name" placeholder="Ex: Robes_Femme_Maroc" />
+        <label>5 mots-clés (un par ligne)</label>
+        <textarea id="grp1KW" placeholder="[robe femme casablanca]&#10;&quot;acheter robe en ligne maroc&quot;&#10;boutique robe femme maroc&#10;[robe soiree maroc]&#10;&quot;robe pas cher maroc&quot;"></textarea>
+        <label>Annonce 1 – Titre principal</label>
+        <input type="text" id="grp1T1" placeholder="Titre 1 (max 30 car.)" maxlength="30" oninput="charCount(this,'cc1')" />
+        <div class="char-count" id="cc1">0/30</div>
+        <input type="text" id="grp1T2" placeholder="Titre 2 (max 30 car.)" maxlength="30" oninput="charCount(this,'cc2')" style="margin-top:6px;" />
+        <div class="char-count" id="cc2">0/30</div>
+        <label>Description</label>
+        <textarea id="grp1Desc" placeholder="Description (max 90 caractères)" maxlength="90" oninput="charCount(this,'cc3')" style="min-height:60px;"></textarea>
+        <div class="char-count" id="cc3">0/90</div>
+      </div>
+
+      <!-- Groupe 2 -->
+      <div style="background:#e8f5e9;border-radius:10px;padding:16px;margin-bottom:16px;">
+        <div style="font-weight:700;color:var(--green);margin-bottom:10px;">📁 GROUPE D'ANNONCES 2</div>
+        <label>Nom du groupe</label>
+        <input type="text" id="grp2Name" placeholder="Ex: Accessoires_Femme" />
+        <label>5 mots-clés (un par ligne)</label>
+        <textarea id="grp2KW" placeholder="[sac femme maroc]&#10;&quot;acheter sac a main en ligne&quot;&#10;accessoires femme pas cher&#10;[bijoux femme casablanca]&#10;&quot;foulard soie maroc&quot;"></textarea>
+        <label>Titre principal annonce</label>
+        <input type="text" id="grp2T1" placeholder="Titre 1 (max 30 car.)" maxlength="30" oninput="charCount(this,'cc4')" />
+        <div class="char-count" id="cc4">0/30</div>
+        <label>Description</label>
+        <textarea id="grp2Desc" placeholder="Description (max 90 car.)" maxlength="90" oninput="charCount(this,'cc5')" style="min-height:60px;"></textarea>
+        <div class="char-count" id="cc5">0/90</div>
+      </div>
+
+      <div class="tip">
+        💡 <strong>Règle d'or :</strong> 1 thème = 1 groupe d'annonces. Vos mots-clés doivent être cohérents avec le titre de l'annonce et la page de destination.
+        <div class="tip-ar">قاعدة ذهبية: موضوع واحد = مجموعة إعلانات واحدة. يجب أن تتوافق الكلمات مع عنوان الإعلان وصفحة الهبوط</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="evalStructure()" style="margin-top:16px;">✅ Valider la structure</button>
+      <div id="structResult" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ══════ EX 3 : BUDGET ══════ -->
+  <div id="ex3" class="section">
+    <div class="card">
+      <div class="card-title">💰 Exercice 3 – Calculateur de Budget & ROI</div>
+      <div class="card-ar">حساب الميزانية والعائد على الاستثمار</div>
+
+      <div class="calc-grid">
+        <div>
+          <label>Budget mensuel (DH) / الميزانية الشهرية</label>
+          <input type="number" id="budget" value="1000" min="100" oninput="calcBudget()" />
+        </div>
+        <div>
+          <label>CPC estimé (DH) / تكلفة النقرة المتوقعة</label>
+          <input type="number" id="cpc" value="2.5" step="0.1" min="0.1" oninput="calcBudget()" />
+        </div>
+        <div>
+          <label>Taux de conversion (%) / معدل التحويل</label>
+          <input type="number" id="convRate" value="3" step="0.5" min="0.1" oninput="calcBudget()" />
+        </div>
+        <div>
+          <label>Valeur moyenne d'une vente (DH)</label>
+          <input type="number" id="saleValue" value="300" min="10" oninput="calcBudget()" />
+        </div>
+        <div>
+          <label>Marge bénéficiaire (%)</label>
+          <input type="number" id="margin" value="40" min="1" max="100" oninput="calcBudget()" />
+        </div>
+        <div>
+          <label>Durée campagne (jours)</label>
+          <input type="number" id="days" value="30" min="1" max="365" oninput="calcBudget()" />
+        </div>
+      </div>
+
+      <div class="calc-result" id="calcResult">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="tip" style="margin-top:16px;">
+        💡 <strong>Référence Maroc :</strong> CPC moyen Google Ads : 1-5 DH (recherche) selon le secteur. Taux de conversion e-commerce : 1-4%. Un ROI positif = campagne rentable !
+        <div class="tip-ar">مرجع المغرب: متوسط تكلفة النقرة 1-5 درهم. معدل تحويل التجارة الإلكترونية 1-4%. ROI إيجابي = حملة مربحة!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ APERÇU ANNONCE ══════ -->
+  <div id="preview" class="section">
+    <div class="card">
+      <div class="card-title">👁 Aperçu – Annonce Google Search</div>
+      <div class="card-ar">معاينة إعلانك على نتائج البحث</div>
+
+      <div class="calc-grid">
+        <div>
+          <label>URL affichée</label>
+          <input type="text" id="pvUrl" placeholder="www.votre-boutique.ma" oninput="updatePreview()" />
+          <label>Chemin URL (optionnel)</label>
+          <input type="text" id="pvPath" placeholder="Robes/Femme" oninput="updatePreview()" />
+        </div>
+        <div>
+          <label>Titre 1 (max 30 car.)</label>
+          <input type="text" id="pvT1" placeholder="Robes Femme Maroc" maxlength="30" oninput="updatePreview();charCount(this,'pvcc1')" />
+          <div class="char-count" id="pvcc1">0/30</div>
+          <label>Titre 2 (max 30 car.)</label>
+          <input type="text" id="pvT2" placeholder="Livraison Gratuite Dès 200 DH" maxlength="30" oninput="updatePreview();charCount(this,'pvcc2')" />
+          <div class="char-count" id="pvcc2">0/30</div>
+          <label>Titre 3 (max 30 car.)</label>
+          <input type="text" id="pvT3" placeholder="Commandez Maintenant !" maxlength="30" oninput="updatePreview();charCount(this,'pvcc3')" />
+          <div class="char-count" id="pvcc3">0/30</div>
+        </div>
+      </div>
+
+      <label>Description 1 (max 90 car.)</label>
+      <textarea id="pvD1" placeholder="Découvrez notre collection de robes femme au Maroc. Livraison rapide partout au Maroc." maxlength="90" oninput="updatePreview();charCount(this,'pvcc4')" style="min-height:60px;"></textarea>
+      <div class="char-count" id="pvcc4">0/90</div>
+
+      <label>Description 2 (max 90 car.)</label>
+      <textarea id="pvD2" placeholder="Plus de 500 modèles disponibles. Paiement sécurisé. Retours gratuits sous 30 jours." maxlength="90" oninput="updatePreview();charCount(this,'pvcc5')" style="min-height:60px;"></textarea>
+      <div class="char-count" id="pvcc5">0/90</div>
+
+      <h3 style="font-size:0.95rem;margin:20px 0 10px;color:#333;">📱 Aperçu rendu :</h3>
+      <div class="ad-preview" id="adPreview">
+        <div class="ad-label">Annonce</div>
+        <div class="ad-url" id="pvUrlDisplay">www.votre-boutique.ma › Robes › Femme</div>
+        <div class="ad-title-preview" id="pvTitleDisplay">Robes Femme Maroc | Livraison Gratuite Dès 200 DH | Commandez Maintenant !</div>
+        <div class="ad-desc-preview" id="pvDescDisplay">Découvrez notre collection de robes femme au Maroc. Livraison rapide partout au Maroc. Plus de 500 modèles disponibles. Paiement sécurisé.</div>
+      </div>
+
+      <div class="tip" style="margin-top:16px;">
+        💡 <strong>Bonnes pratiques :</strong> Incluez votre mot-clé principal dans au moins 1 titre. Mettez un CTA clair (Achetez, Découvrez, Appelez...). Différenciez-vous de la concurrence.
+        <div class="tip-ar">ادرج كلمتك المفتاحية في عنوان واحد على الأقل. أضف نداء للعمل واضحاً. تميز عن المنافسين.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── INIT KW TABLE ──────────────────────────────────────────────
+const kwData = Array(10).fill(null).map(() => ({ kw:'', vol:'', comp:'Faible', cpc:'', match:'exact' }));
+let kwRows = 5;
+
+function renderKW() {
+  const body = document.getElementById('kwBody');
+  body.innerHTML = '';
+  for (let i = 0; i < kwRows; i++) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td style="color:#999;font-size:0.8rem;">${i+1}</td>
+      <td><input type="text" placeholder="Mot-clé..." value="${kwData[i].kw}" oninput="kwData[${i}].kw=this.value" /></td>
+      <td><input type="number" placeholder="Ex: 1200" value="${kwData[i].vol}" oninput="kwData[${i}].vol=this.value" style="width:90px;" /></td>
+      <td>
+        <select onchange="kwData[${i}].comp=this.value">
+          <option ${kwData[i].comp==='Faible'?'selected':''}>Faible</option>
+          <option ${kwData[i].comp==='Moyenne'?'selected':''}>Moyenne</option>
+          <option ${kwData[i].comp==='Haute'?'selected':''}>Haute</option>
+        </select>
+      </td>
+      <td><input type="number" placeholder="Ex: 2.5" value="${kwData[i].cpc}" step="0.1" oninput="kwData[${i}].cpc=this.value" style="width:80px;" /></td>
+      <td>
+        <select onchange="kwData[${i}].match=this.value;updateBadge(this)">
+          <option value="exact" ${kwData[i].match==='exact'?'selected':''}>Exact [kw]</option>
+          <option value="phrase" ${kwData[i].match==='phrase'?'selected':''}>"Expression"</option>
+          <option value="broad" ${kwData[i].match==='broad'?'selected':''}>Large</option>
+        </select>
+      </td>`;
+    body.appendChild(row);
+  }
+}
+function addKW() { if(kwRows < 15){ kwRows++; renderKW(); } }
+function updateBadge(el) { /* visual feedback */ }
+renderKW();
+
+// ── TABS ───────────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── CHAR COUNT ─────────────────────────────────────────────────
+function charCount(el, counterId) {
+  const counter = document.getElementById(counterId);
+  const max = parseInt(el.maxLength);
+  const len = el.value.length;
+  counter.textContent = len + '/' + max;
+  counter.className = 'char-count' + (len > max * 0.9 ? ' over' : '');
+}
+
+// ── EVAL KW ───────────────────────────────────────────────────
+function evalKW() {
+  const filled = kwData.slice(0, kwRows).filter(k => k.kw.trim().length > 2);
+  const hasLong = filled.some(k => k.kw.split(' ').length >= 3);
+  const score = Math.min(100, Math.round((filled.length / 10) * 60 + (hasLong ? 25 : 0) + (filled.some(k=>k.comp==='Faible') ? 15 : 0)));
+  
+  const el = document.getElementById('kwResult');
+  const color = score >= 70 ? '#2E7D32' : score >= 40 ? '#F57C00' : '#CC0000';
+  el.innerHTML = `
+    <div style="background:${color}15;border:1.5px solid ${color};border-radius:10px;padding:16px;margin-top:10px;">
+      <div style="font-weight:700;color:${color};font-size:1rem;">Score : ${score}/100 ${score>=70?'✅':score>=40?'⚠️':'❌'}</div>
+      <div style="font-size:0.88rem;margin-top:8px;color:#444;">
+        ${filled.length < 8 ? '• Ajoutez encore ' + (10-filled.length) + ' mots-clés pour compléter le tableau.<br>' : '• Excellent ! Tous les mots-clés sont renseignés.<br>'}
+        ${!hasLong ? '• Ajoutez des mots-clés longue traîne (3+ mots) pour réduire la concurrence.<br>' : '• Bien ! Vous avez des mots-clés longue traîne.<br>'}
+        ${!filled.some(k=>k.comp==='Faible') ? '• Cherchez au moins 3 mots-clés à faible concurrence.' : '• Vous avez des mots-clés peu concurrentiels, c\'est une bonne stratégie !'}
+      </div>
+      <div style="font-family:\'Tajawal\',sans-serif;direction:rtl;color:#666;font-size:0.85rem;margin-top:8px;">
+        الكلمات المكتملة: ${filled.length}/10 | ${hasLong ? 'لديك كلمات ذات ذيل طويل ✓' : 'أضف كلمات طويلة (3+ كلمات)'}
+      </div>
+    </div>`;
+}
+
+// ── EVAL STRUCTURE ────────────────────────────────────────────
+function evalStructure() {
+  const checks = [
+    { ok: !!document.getElementById('campName').value, msg: "Nom de campagne défini", ar: "اسم الحملة محدد" },
+    { ok: !!document.getElementById('geo').value, msg: "Zone géographique renseignée", ar: "المنطقة الجغرافية محددة" },
+    { ok: document.getElementById('grp1KW').value.split('\n').filter(l=>l.trim()).length >= 3, msg: "Groupe 1 : au moins 3 mots-clés", ar: "المجموعة 1: 3 كلمات على الأقل" },
+    { ok: !!document.getElementById('grp1T1').value, msg: "Annonce groupe 1 rédigée", ar: "إعلان المجموعة 1 مكتوب" },
+    { ok: document.getElementById('grp2KW').value.split('\n').filter(l=>l.trim()).length >= 3, msg: "Groupe 2 : au moins 3 mots-clés", ar: "المجموعة 2: 3 كلمات على الأقل" },
+  ];
+  const score = Math.round(checks.filter(c=>c.ok).length / checks.length * 100);
+  const color = score >= 80 ? '#2E7D32' : score >= 50 ? '#F57C00' : '#CC0000';
+  document.getElementById('structResult').innerHTML = `
+    <div style="background:${color}15;border:1.5px solid ${color};border-radius:10px;padding:16px;margin-top:10px;">
+      <div style="font-weight:700;color:${color};">Structure : ${score}% complète ${score>=80?'✅':score>=50?'⚠️':'❌'}</div>
+      ${checks.map(c=>`<div style="padding:5px 0;font-size:0.88rem;">
+        ${c.ok?'✅':'❌'} ${c.msg} <span style="color:#888;font-size:0.8rem;font-style:italic;">(${c.ar})</span>
+      </div>`).join('')}
+    </div>`;
+}
+
+// ── BUDGET CALC ───────────────────────────────────────────────
+function calcBudget() {
+  const budget = parseFloat(document.getElementById('budget').value) || 0;
+  const cpc = parseFloat(document.getElementById('cpc').value) || 0.01;
+  const convRate = parseFloat(document.getElementById('convRate').value) || 0;
+  const saleValue = parseFloat(document.getElementById('saleValue').value) || 0;
+  const margin = parseFloat(document.getElementById('margin').value) || 0;
+  const days = parseFloat(document.getElementById('days').value) || 30;
+
+  const dailyBudget = budget / days;
+  const clicks = Math.round(budget / cpc);
+  const conversions = Math.round(clicks * convRate / 100);
+  const revenue = conversions * saleValue;
+  const profit = conversions * saleValue * (margin / 100) - budget;
+  const roi = budget > 0 ? Math.round((profit / budget) * 100) : 0;
+  const cpa = conversions > 0 ? Math.round(budget / conversions) : 0;
+  const roas = budget > 0 ? (revenue / budget).toFixed(1) : 0;
+
+  const roiColor = roi >= 0 ? '#fff' : '#ffaaaa';
+  document.getElementById('calcResult').innerHTML = `
+    <h3>📊 Résultats estimés / النتائج المتوقعة</h3>
+    <div class="metric-row">
+      <div><div class="metric-label">Budget journalier</div><div class="metric-ar">الميزانية اليومية</div></div>
+      <div class="metric-value">${dailyBudget.toFixed(0)} DH/j</div>
+    </div>
+    <div class="metric-row">
+      <div><div class="metric-label">Nombre de clics estimés</div><div class="metric-ar">عدد النقرات المتوقعة</div></div>
+      <div class="metric-value">${clicks.toLocaleString()} clics</div>
+    </div>
+    <div class="metric-row">
+      <div><div class="metric-label">Conversions estimées</div><div class="metric-ar">التحويلات المتوقعة</div></div>
+      <div class="metric-value">${conversions} ventes</div>
+    </div>
+    <div class="metric-row">
+      <div><div class="metric-label">Revenu généré</div><div class="metric-ar">الإيرادات المتوقعة</div></div>
+      <div class="metric-value">${revenue.toLocaleString()} DH</div>
+    </div>
+    <div class="metric-row">
+      <div><div class="metric-label">CPA (coût par vente)</div><div class="metric-ar">تكلفة الاكتساب</div></div>
+      <div class="metric-value">${cpa} DH</div>
+    </div>
+    <div class="metric-row">
+      <div><div class="metric-label">ROAS</div><div class="metric-ar">العائد على الإنفاق</div></div>
+      <div class="metric-value">${roas}x</div>
+    </div>
+    <div class="metric-row" style="background:rgba(255,255,255,0.15);border-radius:8px;padding:12px;margin-top:8px;">
+      <div><div class="metric-label" style="font-size:1rem;font-weight:700;">ROI NET</div><div class="metric-ar">العائد على الاستثمار</div></div>
+      <div class="metric-value" style="font-size:1.8rem;color:${roiColor}">${roi > 0 ? '+' : ''}${roi}%</div>
+    </div>
+    <div style="font-size:0.8rem;opacity:0.75;margin-top:10px;">
+      ${roi >= 50 ? '🟢 Excellente rentabilité ! Pensez à scaler le budget.' : roi >= 0 ? '🟡 Campagne rentable. Optimisez le taux de conversion pour augmenter le ROI.' : '🔴 Campagne déficitaire. Revoyez le CPC cible ou améliorez la page de destination.'}
+    </div>`;
+}
+calcBudget();
+
+// ── PREVIEW AD ────────────────────────────────────────────────
+function updatePreview() {
+  const url = document.getElementById('pvUrl').value || 'www.votre-boutique.ma';
+  const path = document.getElementById('pvPath').value || 'Produits';
+  const t1 = document.getElementById('pvT1').value || 'Titre 1';
+  const t2 = document.getElementById('pvT2').value;
+  const t3 = document.getElementById('pvT3').value;
+  const d1 = document.getElementById('pvD1').value;
+  const d2 = document.getElementById('pvD2').value;
+
+  const titles = [t1, t2, t3].filter(Boolean).join(' | ');
+  const desc = [d1, d2].filter(Boolean).join(' ');
+
+  document.getElementById('pvUrlDisplay').textContent = url + ' › ' + path;
+  document.getElementById('pvTitleDisplay').textContent = titles || 'Titre 1 | Titre 2 | Titre 3';
+  document.getElementById('pvDescDisplay').textContent = desc || 'Votre description apparaîtra ici...';
+}
+</script>
+</body>
+</html>

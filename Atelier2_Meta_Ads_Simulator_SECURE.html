@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier 2 – Meta Ads Simulator | ورشة إعلانات ميتا</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&family=Poppins:wght@400;600;700;800&display=swap');
+
+  :root {
+    --blue: #1565C0;
+    --fb-blue: #1877F2;
+    --ig-grad: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    --dark: #1a1a1a;
+    --cream: #FDF8F0;
+    --red: #CC0000;
+    --green: #2E7D32;
+    --gold: #F0A500;
+    --border: #e0e0e0;
+    --light: #f5f5f5;
+  }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family:'Poppins',sans-serif; background:var(--cream); color:var(--dark); }
+
+  .header {
+    background: linear-gradient(135deg, #1877F2, #1565C0);
+    color:white; padding:18px 30px;
+    display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 3px 12px rgba(0,0,0,0.2);
+  }
+  .header h1 { font-size:1.2rem; font-weight:800; }
+  .header .ar { font-family:'Tajawal',sans-serif; font-size:0.95rem; direction:rtl; opacity:0.9; }
+
+  .tabs {
+    display:flex; background:white;
+    border-bottom:3px solid var(--blue); overflow-x:auto;
+  }
+  .tab {
+    padding:14px 22px; cursor:pointer; font-weight:600; font-size:0.88rem;
+    white-space:nowrap; border:none; background:none; color:#666;
+    transition:all 0.2s; border-bottom:3px solid transparent; margin-bottom:-3px;
+  }
+  .tab.active { color:var(--blue); border-bottom-color:var(--blue); background:#f0f5ff; }
+
+  .main { max-width:1000px; margin:0 auto; padding:28px 20px; }
+  .section { display:none; }
+  .section.active { display:block; }
+
+  .card {
+    background:white; border-radius:12px; border:1.5px solid var(--border);
+    padding:24px; margin-bottom:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card-title { font-size:1.05rem; font-weight:700; color:var(--blue); margin-bottom:4px; }
+  .card-ar { font-family:'Tajawal',sans-serif; font-size:0.9rem; color:#888; direction:rtl; margin-bottom:16px; }
+
+  label { display:block; font-size:0.85rem; font-weight:600; color:#444; margin-bottom:6px; margin-top:14px; }
+  input, select, textarea {
+    width:100%; padding:10px 14px; border:1.5px solid var(--border);
+    border-radius:8px; font-family:'Poppins',sans-serif; font-size:0.9rem;
+    color:var(--dark); transition:border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline:none; border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(21,101,192,0.08);
+  }
+  textarea { min-height:80px; resize:vertical; }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+  .btn {
+    padding:11px 24px; border:none; border-radius:8px;
+    font-family:'Poppins',sans-serif; font-weight:700; cursor:pointer;
+    font-size:0.9rem; transition:all 0.2s; margin-top:12px;
+  }
+  .btn-blue { background:var(--blue); color:white; }
+  .btn-blue:hover { background:#0D47A1; transform:translateY(-1px); }
+  .btn-green { background:var(--green); color:white; }
+
+  .tip {
+    background:#e3f2fd; border-left:4px solid var(--blue);
+    padding:12px 16px; border-radius:0 8px 8px 0; font-size:0.88rem; margin-top:12px;
+  }
+  .tip-ar { font-family:'Tajawal',sans-serif; direction:rtl; color:#555; font-size:0.85rem; margin-top:4px; }
+
+  /* AUDIENCE METER */
+  .audience-meter {
+    background:var(--light); border-radius:12px; padding:20px; margin-top:16px;
+  }
+  .meter-bar { height:12px; background:#ddd; border-radius:6px; margin:10px 0; overflow:hidden; }
+  .meter-fill { height:100%; border-radius:6px; transition:width 0.5s; }
+  .meter-label { display:flex; justify-content:space-between; font-size:0.8rem; color:#666; }
+
+  /* META AD PREVIEW */
+  .fb-preview {
+    max-width: 400px; border:1px solid #ddd; border-radius:12px;
+    background:white; font-family:'Helvetica Neue',sans-serif; overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1); margin:16px auto;
+  }
+  .fb-header { display:flex; align-items:center; padding:12px 14px; gap:10px; }
+  .fb-avatar {
+    width:40px; height:40px; border-radius:50%;
+    background:var(--fb-blue); display:flex; align-items:center;
+    justify-content:center; color:white; font-weight:700; font-size:1rem;
+    flex-shrink:0;
+  }
+  .fb-info { flex:1; }
+  .fb-page { font-size:0.85rem; font-weight:700; color:#050505; }
+  .fb-sponsored { font-size:0.75rem; color:#65676B; }
+  .fb-text { padding:0 14px 12px; font-size:0.9rem; color:#050505; line-height:1.4; white-space:pre-wrap; }
+  .fb-img {
+    width:100%; height:200px; background:linear-gradient(135deg,#e3f2fd,#bbdefb);
+    display:flex; align-items:center; justify-content:center;
+    font-size:3rem; color:#1877F2;
+  }
+  .fb-link { padding:12px 14px; background:#f0f2f5; }
+  .fb-link-url { font-size:0.72rem; color:#65676B; }
+  .fb-link-title { font-size:0.9rem; font-weight:700; color:#050505; }
+  .fb-link-desc { font-size:0.82rem; color:#65676B; }
+  .fb-cta {
+    margin:12px 14px; padding:8px; border-radius:6px;
+    background:var(--fb-blue); color:white; text-align:center;
+    font-weight:700; font-size:0.85rem; cursor:pointer;
+  }
+  .fb-reactions { padding:6px 14px 10px; display:flex; gap:10px; font-size:0.8rem; color:#65676B; border-top:1px solid #E4E6EB; }
+
+  /* INTEREST TAGS */
+  .interest-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .interest-tag {
+    padding:6px 14px; border-radius:20px; border:1.5px solid var(--blue);
+    background:white; cursor:pointer; font-size:0.82rem; color:var(--blue);
+    transition:all 0.2s;
+  }
+  .interest-tag.selected { background:var(--blue); color:white; }
+  .interest-tag:hover { background:#e3f2fd; }
+
+  /* CHAR COUNT */
+  .char-count { font-size:0.75rem; color:#888; margin-top:3px; }
+  .char-count.over { color:var(--red); font-weight:600; }
+
+  /* SCORE CARD */
+  .score-card {
+    border-radius:12px; padding:20px; margin-top:16px;
+  }
+  .score-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.2); }
+  .score-check { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.85rem; flex-shrink:0; }
+
+  /* COPY PLATFORMS */
+  .copy-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .copy-card {
+    border-radius:10px; border:2px solid; padding:16px;
+  }
+  .copy-card-header { font-weight:700; margin-bottom:8px; font-size:0.9rem; }
+  .copy-area {
+    background:var(--light); border-radius:8px; padding:12px;
+    font-size:0.85rem; min-height:80px; line-height:1.5;
+    white-space:pre-wrap; color:var(--dark);
+  }
+
+  @media (max-width:640px) {
+    .grid2,.grid3,.copy-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="lock-screen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#1a1240,#2d1b69);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;padding:20px;box-sizing:border-box">
+<div style="text-align:center;max-width:380px;width:100%;padding:2rem 1.5rem;background:rgba(255,255,255,0.08);border-radius:20px;border:1px solid rgba(255,255,255,0.15)">
+<div style="font-size:44px;margin-bottom:10px">&#128274;</div>
+<h2 style="color:white;margin:0 0 6px;font-size:1.1rem;font-weight:700">Acces Prive</h2>
+<p style="color:rgba(255,255,255,0.6);font-size:12px;margin:0 0 18px;line-height:1.5">Entre ton code pour acceder a l atelier<br>&#x0643;&#x0648;&#x062f; &#x0627;&#x0644;&#x062f;&#x062e;&#x0648;&#x0644;</p>
+<input id="code-inp" type="text" placeholder="Ex: SARA2026" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+  style="width:100%;padding:14px;font-size:18px;letter-spacing:3px;border:2px solid rgba(255,255,255,0.3);border-radius:10px;text-align:center;background:rgba(255,255,255,0.15);color:white;box-sizing:border-box;-webkit-appearance:none">
+<br>
+<button onclick="unlockNow()" style="margin-top:14px;width:100%;padding:15px;background:#7F77DD;color:white;border:none;border-radius:10px;cursor:pointer;font-size:16px;font-weight:600;-webkit-appearance:none;touch-action:manipulation">
+Acceder &#10132;</button>
+<p id="err-msg" style="color:#ff6b6b;font-size:13px;display:none;margin-top:12px;line-height:1.5">
+Code invalide. Verifie et reessaie.<br>
+<span style="font-size:11px;opacity:0.8">Contacte la formatrice si le probleme persiste.</span>
+</p>
+<p style="color:rgba(255,255,255,0.3);font-size:10px;margin-top:18px">Acces 8 jours - Protege - Non transferable</p>
+</div>
+</div>
+
+<div id="timer-box" style="display:none;position:fixed;bottom:12px;right:12px;background:rgba(26,18,64,0.92);color:white;padding:8px 14px;border-radius:20px;font-size:11px;z-index:9998;border:1px solid rgba(127,119,221,0.4)">
+&#9201; <span id="timer-val">--</span>
+</div>
+
+<script>
+(function(){
+// Codes valides - insensibles a la casse
+var CODES = ["SARA2026","GOOGLE01","META0001","SEOJLB01"];
+var DUREE_HEURES = 192; // 8 jours
+var PFX = "atelier_secure_v2_";
+
+function unlockNow(){
+  var raw = document.getElementById("code-inp").value;
+  var code = raw.trim().toUpperCase().replace(/\s/g,"");
+  var errEl = document.getElementById("err-msg");
+  errEl.style.display = "none";
+  
+  if(CODES.indexOf(code) === -1){
+    errEl.style.display = "block";
+    document.getElementById("code-inp").style.borderColor = "#ff6b6b";
+    setTimeout(function(){ document.getElementById("code-inp").style.borderColor = "rgba(255,255,255,0.3)"; }, 2000);
+    return;
+  }
+  
+  var key = PFX + code;
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch(e){}
+  var expiry = stored ? parseInt(stored) : Date.now() + DUREE_HEURES * 3600000;
+  try { if(!stored) localStorage.setItem(key, expiry); } catch(e){}
+  
+  if(Date.now() > expiry){
+    errEl.textContent = "Acces expire. Contacte la formatrice.";
+    errEl.style.display = "block";
+    return;
+  }
+  
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("timer-box").style.display = "block";
+  runTimer(expiry);
+}
+
+function runTimer(exp){
+  function tick(){
+    var left = Math.max(0, exp - Date.now());
+    var j = Math.floor(left/86400000);
+    var h = Math.floor((left%86400000)/3600000);
+    var m = Math.floor((left%3600000)/60000);
+    var el = document.getElementById("timer-val");
+    if(el) el.textContent = j+"j "+h+"h "+m+"min";
+    if(left <= 0){
+      var ls = document.getElementById("lock-screen");
+      if(ls) ls.style.display = "flex";
+    }
+  }
+  tick();
+  setInterval(tick, 30000);
+}
+
+window.addEventListener("load", function(){
+  // Verif si deja connecte
+  for(var i=0; i<CODES.length; i++){
+    var s = null;
+    try { s = localStorage.getItem(PFX+CODES[i]); } catch(e){}
+    if(s && Date.now() < parseInt(s)){
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("timer-box").style.display = "block";
+      runTimer(parseInt(s));
+      break;
+    }
+  }
+  
+  var inp = document.getElementById("code-inp");
+  if(inp){
+    inp.addEventListener("keypress", function(e){ if(e.key==="Enter") unlockNow(); });
+    // Convertir en majuscules en temps reel
+    inp.addEventListener("input", function(){
+      var pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+  }
+});
+
+// ANTI-COPIE
+document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+document.addEventListener("selectstart", function(e){ 
+  if(e.target.id !== "code-inp") e.preventDefault(); 
+});
+document.addEventListener("copy", function(e){ e.preventDefault(); });
+document.addEventListener("keydown", function(e){
+  var k = e.key ? e.key.toLowerCase() : "";
+  if((e.ctrlKey||e.metaKey) && ["s","u","c","a","p","i","j"].includes(k)) e.preventDefault();
+  if(k === "f12") e.preventDefault();
+  if(e.shiftKey && e.ctrlKey && ["i","j","c"].includes(k)) e.preventDefault();
+});
+var ps = document.createElement("style");
+ps.textContent = "@media print{body{display:none!important;}} *:not(input):not(textarea){-webkit-user-select:none!important;-moz-user-select:none!important;user-select:none!important;}";
+document.head.appendChild(ps);
+})();
+</script>
+
+
+<div class="header">
+  <div>
+    <h1>🛠 Atelier 2 – Meta Ads (Facebook & Instagram)</h1>
+    <div class="ar">ورشة عملية 2 – إنشاء وتصميم إعلانات ميتا</div>
+  </div>
+  <div style="background:white;color:var(--blue);padding:6px 16px;border-radius:20px;font-weight:700;font-size:0.9rem;">EX 1→3</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('ex1',this)">👥 EX1 – Audience</button>
+  <button class="tab" onclick="showTab('ex2',this)">🎨 EX2 – Visuel & Checklist</button>
+  <button class="tab" onclick="showTab('ex3',this)">✍️ EX3 – Texte publicitaire</button>
+  <button class="tab" onclick="showTab('preview',this)">📱 Aperçu Facebook</button>
+</div>
+
+<div class="main">
+
+  <!-- ══════ EX 1 : AUDIENCE ══════ -->
+  <div id="ex1" class="section active">
+    <div class="card">
+      <div class="card-title">👥 Exercice 1 – Définir son Audience Meta</div>
+      <div class="card-ar">تحديد الجمهور المستهدف على فيسبوك وإنستغرام</div>
+
+      <div class="grid2">
+        <div>
+          <label>Nom de votre page / اسم صفحتك</label>
+          <input type="text" id="pageName" placeholder="Ex: Boutique Sara – Mode Maroc" oninput="updatePreview()" />
+          <label>Objectif de la campagne</label>
+          <select id="campObj">
+            <option>Ventes (Conversions)</option>
+            <option>Trafic vers le site</option>
+            <option>Génération de leads</option>
+            <option>Notoriété de la marque</option>
+            <option>Engagement (likes, partages)</option>
+          </select>
+        </div>
+        <div>
+          <label>Pays / البلد</label>
+          <select id="country">
+            <option>Maroc</option>
+            <option>France</option>
+            <option>Algérie</option>
+            <option>Tunisie</option>
+            <option>Belgique</option>
+          </select>
+          <label>Villes ciblées / المدن المستهدفة</label>
+          <input type="text" id="cities" placeholder="Casablanca, Rabat, Marrakech..." oninput="calcAudience()" />
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div>
+          <label>Âge minimum</label>
+          <input type="number" id="ageMin" value="18" min="18" max="65" oninput="calcAudience()" />
+        </div>
+        <div>
+          <label>Âge maximum</label>
+          <input type="number" id="ageMax" value="45" min="18" max="65" oninput="calcAudience()" />
+        </div>
+        <div>
+          <label>Genre</label>
+          <select id="genre" onchange="calcAudience()">
+            <option>Tous</option>
+            <option>Femmes</option>
+            <option>Hommes</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Centres d'intérêt / الاهتمامات (sélectionnez min. 5)</label>
+      <div class="interest-tags" id="interestTags">
+        <!-- Populated by JS -->
+      </div>
+
+      <label>Centres d'intérêt personnalisés</label>
+      <input type="text" id="customInterest" placeholder="Ajoutez vos propres intérêts..." oninput="calcAudience()" />
+
+      <label>Comportements d'achat</label>
+      <div class="interest-tags" id="behaviorTags"></div>
+
+      <div class="audience-meter">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-weight:700;color:var(--dark);">Taille estimée de l'audience</span>
+          <span id="audienceSize" style="font-weight:800;font-size:1.1rem;color:var(--blue);">--</span>
+        </div>
+        <div class="meter-bar">
+          <div class="meter-fill" id="meterFill" style="width:0%;background:var(--blue);"></div>
+        </div>
+        <div class="meter-label">
+          <span>Trop restreinte</span>
+          <span id="audienceQuality" style="font-weight:600;color:var(--green);">Idéale</span>
+          <span>Trop large</span>
+        </div>
+        <div id="audienceAdvice" style="font-size:0.85rem;margin-top:10px;color:#555;"></div>
+      </div>
+
+      <div class="tip">
+        💡 <strong>Astuce Maroc :</strong> Pour débuter, ciblez Casablanca + Rabat avec une audience de 100K-500K personnes. Plus précis = moins de gaspillage de budget.
+        <div class="tip-ar">نصيحة: ابدأ بالدار البيضاء والرباط مع جمهور 100.000-500.000 شخص. الدقة تعني أقل هدراً في الميزانية</div>
+      </div>
+
+      <button class="btn btn-blue" onclick="evalAudience()">✅ Valider mon audience</button>
+      <div id="audienceResult" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ══════ EX 2 : VISUEL ══════ -->
+  <div id="ex2" class="section">
+    <div class="card">
+      <div class="card-title">🎨 Exercice 2 – Créer un Visuel Publicitaire</div>
+      <div class="card-ar">تصميم إعلان احترافي – قواعد التصميم الإعلاني</div>
+
+      <p style="font-size:0.88rem;color:#555;margin-bottom:16px;">
+        Avant de lancer Canva, vérifiez que votre visuel respecte toutes les règles de Meta Ads. Cochez chaque critère.
+      </p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <!-- Format -->
+        <div>
+          <h3 style="font-size:0.95rem;color:var(--blue);margin-bottom:12px;">📐 Format & Dimensions</h3>
+          <div id="formatChecks"></div>
+        </div>
+        <!-- Contenu -->
+        <div>
+          <h3 style="font-size:0.95rem;color:var(--blue);margin-bottom:12px;">🎯 Contenu & Message</h3>
+          <div id="contentChecks"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;padding:16px;background:#f5f5f5;border-radius:10px;">
+        <h3 style="font-size:0.95rem;margin-bottom:12px;">📱 Règle des 20% texte sur image</h3>
+        <p style="font-size:0.85rem;color:#555;margin-bottom:10px;">
+          Meta pénalise les images avec plus de 20% de texte. Utilisez le grille 5×5 de Meta pour vérifier.
+          <br><span style="font-family:'Tajawal',sans-serif;direction:rtl;display:block;color:#888;font-size:0.83rem;margin-top:4px;">ميتا تعاقب الصور التي تحتوي على أكثر من 20% نصوص</span>
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:200px;margin:10px auto;">
+          <!-- 5x5 text grid -->
+          <div id="textGrid"></div>
+        </div>
+        <div id="textGridReal" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:200px;margin:0 auto;"></div>
+        <div id="textPercent" style="text-align:center;font-size:0.85rem;color:#555;margin-top:8px;"></div>
+        <p style="font-size:0.8rem;color:#888;text-align:center;margin-top:6px;">Cliquez sur les cases contenant du texte</p>
+      </div>
+
+      <div id="visualScore" style="margin-top:16px;"></div>
+
+      <div class="tip" style="margin-top:12px;">
+        💡 <strong>Dimensions recommandées :</strong> Instagram Feed : 1080×1080px | Story/Reels : 1080×1920px | Facebook Feed : 1200×628px
+        <div class="tip-ar">الأبعاد الموصى بها: إنستغرام 1080×1080 | ستوري 1080×1920 | فيسبوك 1200×628</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ EX 3 : TEXTE ══════ -->
+  <div id="ex3" class="section">
+    <div class="card">
+      <div class="card-title">✍️ Exercice 3 – Rédiger le Texte Publicitaire</div>
+      <div class="card-ar">كتابة النص الإعلاني الاحترافي</div>
+
+      <div class="grid2">
+        <div>
+          <label>Votre produit/service</label>
+          <input type="text" id="product" placeholder="Ex: Robe soirée collection automne 2025" oninput="updateCopy()" />
+          <label>Problème que vous résolvez</label>
+          <input type="text" id="problem" placeholder="Ex: Trouver une belle robe rapidement avant un événement" oninput="updateCopy()" />
+          <label>Votre avantage unique (USP)</label>
+          <input type="text" id="usp" placeholder="Ex: Livraison 24h partout au Maroc" oninput="updateCopy()" />
+          <label>Offre / promotion</label>
+          <input type="text" id="offer" placeholder="Ex: -20% ce weekend avec code SARA20" oninput="updateCopy()" />
+          <label>Call to Action</label>
+          <select id="cta" onchange="updateCopy()">
+            <option>Achetez maintenant</option>
+            <option>Découvrez la collection</option>
+            <option>Commandez aujourd'hui</option>
+            <option>Profitez de l'offre</option>
+            <option>Contactez-nous</option>
+            <option>Inscrivez-vous</option>
+            <option>En savoir plus</option>
+          </select>
+        </div>
+        <div>
+          <label>Texte principal rédigé (max 125 car. recommandé)</label>
+          <textarea id="adText" placeholder="Rédigez votre texte principal ici..." oninput="charCount(this,'cc_text');updatePreview()" style="min-height:120px;"></textarea>
+          <div class="char-count" id="cc_text">0 caractères</div>
+          <label>Titre de l'annonce (max 40 car.)</label>
+          <input type="text" id="adTitle" maxlength="40" placeholder="Ex: Robes Femme Maroc – Livraison Express" oninput="charCount(this,'cc_title');updatePreview()" />
+          <div class="char-count" id="cc_title">0/40</div>
+          <label>Description courte (max 30 car.)</label>
+          <input type="text" id="adDesc" maxlength="30" placeholder="Ex: Collection exclusive 2025" oninput="charCount(this,'cc_desc');updatePreview()" />
+          <div class="char-count" id="cc_desc">0/30</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:0.95rem;margin:20px 0 12px;color:var(--blue);">🌍 Versions multilingues (générées automatiquement)</h3>
+      <div class="copy-grid" id="copyGrid">
+        <div class="copy-card" style="border-color:var(--blue)">
+          <div class="copy-card-header" style="color:var(--blue)">🇫🇷 Français</div>
+          <div class="copy-area" id="copyFr">Renseignez votre produit pour générer...</div>
+        </div>
+        <div class="copy-card" style="border-color:var(--red)">
+          <div class="copy-card-header" style="color:var(--red)">🇲🇦 Darija / Arabe</div>
+          <div class="copy-area" id="copyAr" style="font-family:'Tajawal',sans-serif;direction:rtl;font-size:0.95rem;">قم بإدخال منتجك لإنشاء النص...</div>
+        </div>
+      </div>
+
+      <button class="btn btn-blue" onclick="generateCopy()">🤖 Générer les variantes</button>
+
+      <div id="copyScore" style="margin-top:14px;"></div>
+
+      <div class="tip" style="margin-top:12px;">
+        💡 <strong>Formule gagnante :</strong> PROBLÈME → SOLUTION → PREUVE SOCIALE → CTA urgent. Ex: "Vous cherchez une robe... Notre collection... 500 clientes satisfaites... Commandez avant minuit !"
+        <div class="tip-ar">الصيغة الرابحة: المشكلة ← الحل ← الدليل الاجتماعي ← نداء العمل العاجل</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ APERÇU FACEBOOK ══════ -->
+  <div id="preview" class="section">
+    <div class="card">
+      <div class="card-title">📱 Aperçu – Publicité Facebook & Instagram</div>
+      <div class="card-ar">معاينة إعلانك على فيسبوك وإنستغرام</div>
+
+      <div class="grid2">
+        <div>
+          <h3 style="font-size:0.95rem;margin-bottom:12px;color:#1877F2;">📘 Facebook Feed</h3>
+          <div class="fb-preview">
+            <div class="fb-header">
+              <div class="fb-avatar" id="fbAvatar">B</div>
+              <div class="fb-info">
+                <div class="fb-page" id="fbPageName">Votre Page</div>
+                <div class="fb-sponsored">Sponsorisé · 🌍</div>
+              </div>
+              <div style="font-size:1.2rem;color:#65676B;margin-left:auto;">···</div>
+            </div>
+            <div class="fb-text" id="fbText">Votre texte publicitaire apparaîtra ici. Rédigez-le dans l'onglet EX3 ou directement via le formulaire ci-contre.</div>
+            <div class="fb-img" id="fbImg">🖼️ Image / Vidéo</div>
+            <div class="fb-link">
+              <div class="fb-link-url" id="fbUrl">votre-site.ma</div>
+              <div class="fb-link-title" id="fbLinkTitle">Titre de votre annonce</div>
+              <div class="fb-link-desc" id="fbLinkDesc">Description courte</div>
+            </div>
+            <div class="fb-cta" id="fbCtaBtn">Acheter maintenant</div>
+            <div class="fb-reactions">
+              <span>👍 J'aime</span>
+              <span>💬 Commenter</span>
+              <span>↗ Partager</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:0.95rem;margin-bottom:12px;">Personnaliser l'aperçu</h3>
+          <label>URL de destination</label>
+          <input type="text" id="pvSiteUrl" placeholder="www.votre-boutique.ma" oninput="updatePreview()" />
+          <label>Couleur de fond image</label>
+          <input type="color" id="pvBgColor" value="#e3f2fd" onchange="updatePreview()" style="width:60px;height:40px;padding:3px;cursor:pointer;border-radius:6px;" />
+          <label>Emoji image principale</label>
+          <input type="text" id="pvEmoji" placeholder="🛍️" maxlength="2" oninput="updatePreview()" style="width:80px;" />
+
+          <div style="margin-top:20px;padding:16px;background:var(--light);border-radius:10px;">
+            <h4 style="font-size:0.9rem;margin-bottom:10px;">📊 Checklist finale</h4>
+            <div id="finalChecklist"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── TABS ────────────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── CHAR COUNT ──────────────────────────────────────────────────
+function charCount(el, counterId) {
+  const counter = document.getElementById(counterId);
+  const max = parseInt(el.maxLength) || 0;
+  const len = el.value.length;
+  if (max > 0) {
+    counter.textContent = len + '/' + max;
+    counter.className = 'char-count' + (len > max * 0.9 ? ' over' : '');
+  } else {
+    counter.textContent = len + ' caractères';
+    counter.className = 'char-count' + (len > 125 ? ' over' : '');
+  }
+}
+
+// ── INTERESTS ──────────────────────────────────────────────────
+const interests = [
+  "Mode & vêtements","Shopping en ligne","Beauté & cosmétique","Décoration maison",
+  "Cuisine marocaine","Fitness & sport","Voyages","Entrepreneuriat",
+  "Musique","Technologie","Photographie","Mariage & événements",
+  "Artisanat","Alimentation healthy","E-commerce","Finance personnelle"
+];
+const behaviors = [
+  "Acheteurs en ligne fréquents","Utilisateurs d'appareils mobiles",
+  "Intéressés par les promotions","Nouveau propriétaire",
+  "Voyageur fréquent","Fan de marques premium"
+];
+
+let selectedInterests = [];
+let selectedBehaviors = [];
+
+function renderTags(items, containerId, selectedArr, color) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = items.map(item => `
+    <span class="interest-tag ${selectedArr.includes(item) ? 'selected' : ''}"
+      onclick="toggleTag('${item}', ${JSON.stringify(selectedArr)}, this, '${color}')" 
+      style="${selectedArr.includes(item) ? `background:${color};color:white;border-color:${color}` : `border-color:${color};color:${color}`}">
+      ${item}
+    </span>
+  `).join('');
+}
+
+document.getElementById('interestTags').innerHTML = interests.map((item,i) => `
+  <span class="interest-tag" onclick="this.classList.toggle('selected');calcAudience();" 
+    style="border-color:var(--blue);color:var(--blue);">${item}</span>
+`).join('');
+
+document.getElementById('behaviorTags').innerHTML = behaviors.map(item => `
+  <span class="interest-tag" onclick="this.classList.toggle('selected');calcAudience();"
+    style="border-color:#7B1FA2;color:#7B1FA2;">${item}</span>
+`).join('');
+
+// ── AUDIENCE CALC ───────────────────────────────────────────────
+function calcAudience() {
+  const ageRange = (parseInt(document.getElementById('ageMax').value) || 45) - 
+                   (parseInt(document.getElementById('ageMin').value) || 18);
+  const genre = document.getElementById('genre').value;
+  const selInterests = document.querySelectorAll('#interestTags .selected').length;
+  const selBehaviors = document.querySelectorAll('#behaviorTags .selected').length;
+  
+  let base = 800000; // Maroc FB users base
+  if(genre !== 'Tous') base *= 0.52;
+  base *= Math.max(0.2, ageRange / 50);
+  base *= Math.max(0.3, 1 - selInterests * 0.06);
+  if(selBehaviors > 0) base *= 0.85;
+  
+  const size = Math.round(base / 1000) * 1000;
+  const sizeK = size >= 1000000 ? (size/1000000).toFixed(1) + 'M' : Math.round(size/1000) + 'K';
+  document.getElementById('audienceSize').textContent = sizeK + ' personnes';
+  
+  let pct = 0;
+  let quality = '';
+  let qualColor = '';
+  let advice = '';
+  
+  if(size < 50000) { pct=10; quality='Trop restreinte ⚠️'; qualColor='var(--red)'; advice='Audience trop petite. Meta ne pourra pas optimiser correctement. Élargissez l\'âge ou réduisez les centres d\'intérêt.'; }
+  else if(size < 200000) { pct=30; quality='Restreinte'; qualColor='#F57C00'; advice='Audience petite mais acceptable pour des campagnes très ciblées (retargeting, produits de niche).'; }
+  else if(size < 500000) { pct=55; quality='Idéale ✅'; qualColor='var(--green)'; advice='Parfait ! Audience suffisamment précise pour être efficace sans gaspiller le budget.'; }
+  else if(size < 2000000) { pct=75; quality='Bonne'; qualColor='var(--blue)'; advice='Bonne taille. Pensez à créer des ad sets séparés par segment pour mieux optimiser.'; }
+  else { pct=95; quality='Trop large ⚠️'; qualColor='var(--red)'; advice='Audience trop large. Meta aura du mal à optimiser. Affinez votre ciblage par intérêts.'; }
+  
+  document.getElementById('meterFill').style.width = pct + '%';
+  document.getElementById('meterFill').style.background = qualColor;
+  document.getElementById('audienceQuality').textContent = quality;
+  document.getElementById('audienceQuality').style.color = qualColor;
+  document.getElementById('audienceAdvice').textContent = advice;
+}
+calcAudience();
+
+function evalAudience() {
+  const selInterests = document.querySelectorAll('#interestTags .selected').length;
+  const ageMin = parseInt(document.getElementById('ageMin').value) || 18;
+  const ageMax = parseInt(document.getElementById('ageMax').value) || 65;
+  const checks = [
+    { ok: selInterests >= 5, msg: "Au moins 5 centres d'intérêt sélectionnés", ar: "تم اختيار 5 اهتمامات على الأقل" },
+    { ok: ageMax - ageMin >= 10, msg: "Tranche d'âge d'au moins 10 ans", ar: "نطاق عمر 10 سنوات على الأقل" },
+    { ok: !!document.getElementById('cities').value, msg: "Villes ciblées renseignées", ar: "المدن المستهدفة محددة" },
+    { ok: document.getElementById('campObj').value.length > 0, msg: "Objectif de campagne défini", ar: "هدف الحملة محدد" },
+  ];
+  const score = Math.round(checks.filter(c=>c.ok).length / checks.length * 100);
+  const color = score>=75 ? '#2E7D32' : score>=50 ? '#F57C00' : '#CC0000';
+  document.getElementById('audienceResult').innerHTML = `
+    <div style="background:${color}15;border:2px solid ${color};border-radius:10px;padding:16px;">
+      <div style="font-weight:700;color:${color};font-size:1rem;margin-bottom:10px;">Score audience : ${score}% ${score>=75?'✅':score>=50?'⚠️':'❌'}</div>
+      ${checks.map(c=>`<div style="padding:5px 0;font-size:0.88rem;">
+        ${c.ok?'✅':'❌'} ${c.msg} <span style="color:#888;font-size:0.78rem;font-family:'Tajawal',sans-serif;">(${c.ar})</span>
+      </div>`).join('')}
+    </div>`;
+}
+
+// ── FORMAT CHECKS ───────────────────────────────────────────────
+const formatItems = [
+  { text:"Format carré 1080×1080px pour Instagram Feed", ar:"تنسيق مربع لإنستغرام" },
+  { text:"Format Story/Reels 1080×1920px créé", ar:"تنسيق الستوري والريلز" },
+  { text:"Format paysage 1200×628px pour Facebook Feed", ar:"التنسيق الأفقي لفيسبوك" },
+  { text:"Résolution minimum 1080px (côté le plus court)", ar:"الدقة الدنيا 1080 بكسل" },
+  { text:"Fichier < 30 MB (PNG/JPG)", ar:"حجم الملف أقل من 30 ميغا" },
+];
+const contentItems = [
+  { text:"Logo de la marque visible mais pas dominant", ar:"شعار العلامة التجارية ظاهر" },
+  { text:"Texte < 20% de la surface de l'image", ar:"النص أقل من 20% من مساحة الصورة" },
+  { text:"CTA (bouton d'appel à l'action) clair et lisible", ar:"نداء للعمل واضح ومقروء" },
+  { text:"Couleurs contrastées et attrayantes", ar:"ألوان متباينة وجذابة" },
+  { text:"Adapté au public cible (style, codes visuels)", ar:"ملائم للجمهور المستهدف" },
+  { text:"Testé sur fond sombre ET fond clair", ar:"تم اختباره على خلفية داكنة وفاتحة" },
+];
+
+function renderChecks() {
+  document.getElementById('formatChecks').innerHTML = formatItems.map((item,i) => `
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;cursor:pointer;">
+      <input type="checkbox" onchange="updateVisualScore()" style="width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--blue);">
+      <span style="font-size:0.85rem;">${item.text}<br><span style="font-family:'Tajawal',sans-serif;direction:rtl;font-size:0.78rem;color:#888;">${item.ar}</span></span>
+    </label>`).join('');
+  document.getElementById('contentChecks').innerHTML = contentItems.map((item,i) => `
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;cursor:pointer;">
+      <input type="checkbox" onchange="updateVisualScore()" style="width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--blue);">
+      <span style="font-size:0.85rem;">${item.text}<br><span style="font-family:'Tajawal',sans-serif;direction:rtl;font-size:0.78rem;color:#888;">${item.ar}</span></span>
+    </label>`).join('');
+  
+  // Text grid 5x5
+  let gridHtml = '';
+  for(let i=0;i<25;i++) {
+    gridHtml += `<div onclick="toggleCell(this,${i})" style="width:36px;height:36px;border:1px solid #ddd;background:white;border-radius:4px;cursor:pointer;transition:background 0.2s;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;color:#ccc;">T</div>`;
+  }
+  document.getElementById('textGridReal').outerHTML = `<div id="textGridReal" style="display:grid;grid-template-columns:repeat(5,36px);gap:4px;width:200px;margin:0 auto;">${gridHtml}</div>`;
+}
+renderChecks();
+
+let textCells = 0;
+function toggleCell(el, i) {
+  const isSelected = el.style.background === 'rgb(21, 101, 192)';
+  el.style.background = isSelected ? 'white' : '#1565C0';
+  el.style.color = isSelected ? '#ccc' : 'white';
+  textCells = document.querySelectorAll('#textGridReal div[style*="rgb(21, 101, 192)"]').length;
+  const pct = Math.round(textCells / 25 * 100);
+  const el2 = document.getElementById('textPercent');
+  if(el2) el2.innerHTML = `<strong style="color:${pct>20?'var(--red)':'var(--green)'}">${pct}% de texte ${pct>20?'❌ Trop de texte !':'✅ OK'}</strong>`;
+  updateVisualScore();
+}
+
+function updateVisualScore() {
+  const allChecks = document.querySelectorAll('#formatChecks input[type=checkbox], #contentChecks input[type=checkbox]');
+  const checked = Array.from(allChecks).filter(c=>c.checked).length;
+  const total = allChecks.length;
+  const pct = Math.round(checked/total*100);
+  const textOk = textCells <= 5;
+  const finalScore = Math.round(pct * 0.8 + (textOk ? 20 : 0));
+  const color = finalScore>=80 ? '#2E7D32' : finalScore>=50 ? '#F57C00' : '#CC0000';
+  document.getElementById('visualScore').innerHTML = `
+    <div style="background:${color}15;border:2px solid ${color};border-radius:10px;padding:14px;margin-top:10px;">
+      <div style="font-weight:700;color:${color};">Score visuel : ${finalScore}/100 ${finalScore>=80?'✅ Prêt à publier !':finalScore>=50?'⚠️ Quelques ajustements nécessaires':'❌ À retravailler'}</div>
+      <div style="font-size:0.85rem;margin-top:6px;color:#555;">${checked}/${total} critères validés · ${textOk?'Texte < 20% ✅':'Trop de texte ❌'}</div>
+    </div>`;
+}
+
+// ── COPY GENERATOR ──────────────────────────────────────────────
+function updateCopy() {
+  const prod = document.getElementById('product').value || '[votre produit]';
+  const prob = document.getElementById('problem').value || '';
+  const usp = document.getElementById('usp').value || '';
+  const offer = document.getElementById('offer').value || '';
+  const cta = document.getElementById('cta').value || 'Achetez maintenant';
+  
+  const fr = `${prob ? '😔 ' + prob + '\n\n' : ''}✨ Découvrez ${prod} – la solution qu'il vous faut !\n\n${usp ? '🚚 ' + usp + '\n' : ''}${offer ? '🎁 ' + offer + '\n' : ''}\n👉 ${cta} !`;
+  document.getElementById('adText').value = fr;
+  charCount(document.getElementById('adText'), 'cc_text');
+  updatePreview();
+}
+
+function generateCopy() {
+  const prod = document.getElementById('product').value || '[produit]';
+  const usp = document.getElementById('usp').value || 'qualité garantie';
+  const offer = document.getElementById('offer').value || 'Offre limitée';
+  const cta = document.getElementById('cta').value || 'Achetez maintenant';
+  
+  document.getElementById('copyFr').textContent = `✨ ${prod}\n\n${usp}. Ne manquez pas cette occasion !\n\n🎁 ${offer}\n\n👉 ${cta} — lien en bio !`;
+  document.getElementById('copyAr').textContent = `✨ ${prod}\n\nالجودة مضمونة والتوصيل سريع في جميع أنحاء المغرب!\n\n🎁 ${offer}\n\n👉 ${cta} — الرابط في البيو!`;
+  
+  const checks = [
+    { ok: !!document.getElementById('product').value, msg: "Produit/service mentionné" },
+    { ok: !!document.getElementById('usp').value, msg: "Avantage unique (USP) inclus" },
+    { ok: !!document.getElementById('offer').value, msg: "Offre/promotion mentionnée" },
+    { ok: document.getElementById('adTitle').value.length > 5, msg: "Titre de l'annonce rédigé" },
+  ];
+  const score = Math.round(checks.filter(c=>c.ok).length/checks.length*100);
+  const color = score>=75?'#2E7D32':score>=50?'#F57C00':'#CC0000';
+  document.getElementById('copyScore').innerHTML = `
+    <div style="background:${color}15;border:2px solid ${color};border-radius:10px;padding:14px;">
+      <div style="font-weight:700;color:${color};margin-bottom:8px;">Score copywriting : ${score}%</div>
+      ${checks.map(c=>`<div style="font-size:0.88rem;padding:3px 0;">${c.ok?'✅':'❌'} ${c.msg}</div>`).join('')}
+    </div>`;
+}
+
+// ── PREVIEW ─────────────────────────────────────────────────────
+function updatePreview() {
+  const pageName = document.getElementById('pageName') ? document.getElementById('pageName').value || 'Votre Page' : 'Votre Page';
+  const text = document.getElementById('adText') ? document.getElementById('adText').value || 'Votre texte publicitaire...' : '...';
+  const title = document.getElementById('adTitle') ? document.getElementById('adTitle').value || 'Titre de votre annonce' : '...';
+  const desc = document.getElementById('adDesc') ? document.getElementById('adDesc').value || 'Description courte' : '...';
+  const cta = document.getElementById('cta') ? document.getElementById('cta').value : 'Acheter maintenant';
+  const url = document.getElementById('pvSiteUrl') ? document.getElementById('pvSiteUrl').value || 'votre-site.ma' : 'votre-site.ma';
+  const bg = document.getElementById('pvBgColor') ? document.getElementById('pvBgColor').value : '#e3f2fd';
+  const emoji = document.getElementById('pvEmoji') ? document.getElementById('pvEmoji').value || '🖼️' : '🖼️';
+  
+  const initials = pageName.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase() || 'P';
+  if(document.getElementById('fbAvatar')) document.getElementById('fbAvatar').textContent = initials;
+  if(document.getElementById('fbPageName')) document.getElementById('fbPageName').textContent = pageName;
+  if(document.getElementById('fbText')) document.getElementById('fbText').textContent = text;
+  if(document.getElementById('fbUrl')) document.getElementById('fbUrl').textContent = url;
+  if(document.getElementById('fbLinkTitle')) document.getElementById('fbLinkTitle').textContent = title;
+  if(document.getElementById('fbLinkDesc')) document.getElementById('fbLinkDesc').textContent = desc;
+  if(document.getElementById('fbCtaBtn')) document.getElementById('fbCtaBtn').textContent = cta;
+  if(document.getElementById('fbImg')) { 
+    document.getElementById('fbImg').style.background = bg; 
+    document.getElementById('fbImg').textContent = emoji || '🖼️';
+  }
+  
+  // Checklist finale
+  const fc = document.getElementById('finalChecklist');
+  if(fc) {
+    const items = [
+      { ok: pageName.length > 3, label: "Nom de page défini" },
+      { ok: text.length > 30, label: "Texte principal assez long" },
+      { ok: title.length > 5, label: "Titre de l'annonce renseigné" },
+      { ok: url.includes('.'), label: "URL de destination renseignée" },
+    ];
+    fc.innerHTML = items.map(item => `
+      <div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:0.85rem;">
+        <span style="font-size:1rem;">${item.ok?'✅':'⬜'}</span>
+        <span style="color:${item.ok?'#333':'#999'}">${item.label}</span>
+      </div>`).join('');
+  }
+}
+updatePreview();
+</script>
+</body>
+</html>
